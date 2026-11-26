@@ -1,9 +1,18 @@
+import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+
 import "./App.css";
 
 function App() {
+  const [greeting, setGreeting] = useState<string | null>(null);
+
+  useEffect(() => {
+    invoke<string>("greet", { name: "Karl" }).then(setGreeting);
+  }, []);
+
   return (
     <main>
-      <h1 className="text-2xl text-fg">Welcome to Tauri + React</h1>
+      <p className="text-xl text-fg">{greeting ?? "Loading..."}</p>
     </main>
   );
 }
