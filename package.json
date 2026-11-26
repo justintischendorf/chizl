@@ -10,7 +10,9 @@
     "tauri": "tauri",
     "lint": "oxlint",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "changelog": "git-cliff -o CHANGELOG.md",
+    "release": "git-cliff --bump -o CHANGELOG.md"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -24,6 +26,7 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
+    "git-cliff": "^2.14.2",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "tailwindcss": "^4.3.5",
