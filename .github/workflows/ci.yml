@@ -1,13 +1,13 @@
 name: CI
 
+# Only on pull requests: the rulesets allow changes to main and develop
+# through pull requests only, so a run on push would test the same code twice.
 on:
   pull_request:
     branches: [main, develop]
-  push:
-    branches: [main, develop]
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 permissions:
