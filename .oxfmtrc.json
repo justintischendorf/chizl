@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "singleQuote": false,
+  "sortPackageJson": false,
+  "sortTailwindcss": {
+    "stylesheet": "./src/App.css",
+    "functions": ["clsx", "cn", "cva"]
+  },
+  "sortImports": {
+    "newlinesBetween": true,
+    "groups": [
+      "builtin",
+      "external",
+      ["internal", "subpath"],
+      ["parent", "sibling", "index"],
+      "style",
+      "unknown"
+    ]
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "src-tauri/target/**",
+    "src-tauri/gen/**",
+    "bun.lock"
+  ]
+}
