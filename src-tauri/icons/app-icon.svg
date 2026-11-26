@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Icon body: 824px square on a 1024px canvas, like macOS app icons -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#000"/>
+
+  <!-- A "C" chiseled out of irregular quadrilateral shards.
+       Light from the top left; brand color #8ecdf7 is the middle tone. -->
+  <!-- The C -->
+  <polygon points="730.2,304.5 569.9,226.1 589.5,308.1 693.2,345.9" fill="#bde3fb"/>
+  <polygon points="689.8,351.1 588.4,314.1 564.4,369.9 646.5,398.9" fill="#4e82ad"/>
+  <polygon points="557.7,225.5 407.6,267.1 433.9,356.6 577.4,307.6" fill="#d6eefe"/>
+  <polygon points="577.2,313.6 436.7,361.6 471.6,370.9 553.2,369.4" fill="#34638e"/>
+  <polygon points="397.6,273.4 292.5,409.2 360.3,425.4 423.8,362.9" fill="#daf0fe"/>
+  <polygon points="427.3,366.8 365.2,428.0 407.7,451.7 462.2,376.0" fill="#214c78"/>
+  <polygon points="288.4,419.5 290.6,583.5 336.6,546.7 356.2,435.7" fill="#d9f0fe"/>
+  <polygon points="361.3,437.3 342.1,545.8 398.6,550.8 403.8,461.0" fill="#34638e"/>
+  <polygon points="294.2,595.1 375.6,736.0 444.3,674.7 340.3,558.2" fill="#b7e0fb"/>
+  <polygon points="345.7,556.4 447.5,670.3 456.4,629.3 402.3,561.4" fill="#4f83ae"/>
+  <polygon points="385.1,744.0 556.8,798.5 530.0,737.5 453.7,682.7" fill="#97d1f8"/>
+  <polygon points="456.3,677.3 531.0,730.9 552.3,651.3 465.2,636.3" fill="#83c0ea"/>
+  <polygon points="569.3,797.3 735.6,722.5 702.5,648.3 542.5,736.3" fill="#70aad5"/>
+  <polygon points="542.1,729.7 698.6,643.5 647.0,622.8 563.5,650.1" fill="#94d0f8"/>
+</svg>

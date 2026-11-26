@@ -3,6 +3,8 @@
 @theme {
   --color-bg: #000000;
   --color-fg: #ffffff;
+
+  --color-accent: #8ecdf7;
 }
 
 body {
