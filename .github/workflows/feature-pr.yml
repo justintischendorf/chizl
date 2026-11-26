@@ -1,0 +1,91 @@
+name: Feature PR
+
+# Fills the description of every new PR into develop with
+# .github/feature_pr_template.md, built from the Conventional Commit title
+# (e.g. "feat(repos): add repository list") and the branch's commits.
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  fill-description:
+    name: Fill feature description
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build description
+        env:
+          # Passed via env, never inlined into the script (untrusted input)
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Keep a description that was written by hand
+          if [ -n "$(printf '%s' "$PR_BODY" | tr -d '[:space:]')" ]; then
+            echo "Description is not empty, leaving it as is."
+            exit 0
+          fi
+
+          git log --no-merges --format='- %s' "$BASE_SHA..$HEAD_SHA" > commits.md
+          [ -s commits.md ] || echo "-" > commits.md
+
+          git diff --stat=72 "$BASE_SHA...$HEAD_SHA" > files.txt
+          [ -s files.txt ] || echo "No changes" > files.txt
+
+          python3 - <<'EOF'
+          import os, re
+
+          labels = {
+              "feat": "Feature", "fix": "Fix", "refactor": "Refactor",
+              "perf": "Performance", "docs": "Docs", "test": "Tests",
+              "style": "Style", "build": "Build", "ci": "CI",
+              "chore": "Chore", "revert": "Revert",
+          }
+
+          title = os.environ["PR_TITLE"].strip()
+          m = re.match(r"^(\w+)(?:\(([^)]+)\))?(!)?:\s*(.+)$", title)
+          if m:
+              type_, scope, bang, summary = m.groups()
+              type_ = type_.lower()
+          else:
+              type_, scope, bang, summary = "unknown", None, None, title
+
+          label = labels.get(type_, type_.capitalize())
+          summary = summary[:1].upper() + summary[1:]
+
+          body = open(".github/feature_pr_template.md").read()
+          for key, value in {
+              "{{LABEL}}": label,
+              "{{SUMMARY}}": summary,
+              "{{TYPE}}": type_,
+              "{{SCOPE}}": f" · **Scope:** `{scope}`" if scope else "",
+              "{{BREAKING}}": " · ⚠️ **Breaking change**" if bang else "",
+              "{{COMMITS}}": open("commits.md").read().rstrip("\n"),
+              "{{FILES}}": open("files.txt").read().rstrip("\n"),
+          }.items():
+              body = body.replace(key, value)
+
+          open("body.md", "w").write(body)
+          EOF
+
+          echo "FILL=true" >> "$GITHUB_ENV"
+          cat body.md
+
+      - name: Update PR description
+        if: env.FILL == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR_NUMBER" --body-file body.md
