@@ -8,9 +8,11 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "check": "bun run fmt:check && bun run lint && bun run typecheck",
     "changelog": "git-cliff -o CHANGELOG.md",
     "release": "git-cliff --bump -o CHANGELOG.md"
   },
