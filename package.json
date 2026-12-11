@@ -12,7 +12,8 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
-    "check": "bun run fmt:check && bun run lint && bun run typecheck",
+    "check:tauri": "bun scripts/check-tauri-versions.ts",
+    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run check:tauri",
     "changelog": "git-cliff -o CHANGELOG.md",
     "release": "git-cliff --bump -o CHANGELOG.md"
   },
