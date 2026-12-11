@@ -31,6 +31,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Tauri JS packages and Rust crates must share major.minor,
+      # otherwise `tauri dev` / `tauri build` refuse to start
+      - name: Check Tauri versions
+        run: bun run check:tauri
+
       - name: Check formatting
         run: bun run fmt:check
 
