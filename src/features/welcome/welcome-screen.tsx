@@ -1,9 +1,9 @@
 import { ChevronRight, FolderCode, Plus } from "lucide-react";
 
 import logo from "../../assets/app-icon.svg";
-import CloneRepositoryTemplate from "../../components/clone-repository-template";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
+import CloneRepositoryForm from "./clone-repository-form";
 
 export default function WelcomeScreen() {
   return (
@@ -68,7 +68,7 @@ export default function WelcomeScreen() {
             </div>
           </div>
         </div>
-        <CloneRepositoryTemplate />
+        <CloneRepositoryForm />
       </div>
     </main>
   );
