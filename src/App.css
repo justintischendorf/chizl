@@ -1,12 +1,46 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #000000;
-  --color-fg: #ffffff;
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/Geist-VariableFont_wght.ttf") format("truetype");
+}
 
-  --color-accent: #8ecdf7;
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/GeistMono-VariableFont_wght.ttf") format("truetype");
+}
+
+@theme {
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+
+  --color-primary: #f472b6;
+  --color-primary-foreground: #3d1029;
+
+  --color-muted: #0d0a10;
+  --color-muted-foreground: #a59bae;
+  --color-secondary: var(--color-muted);
+  --color-secondary-foreground: var(--color-foreground);
+
+  --color-destructive: #bf0644;
+  --color-warning: #ff6c11;
+  --color-warning-subdued: #fff0e7;
+  --color-positive: #24cc78;
+
+  --color-border: #261e2c;
+  --color-input: #322839;
+  --color-ring: var(--color-primary);
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 }
 
 body {
-  @apply bg-bg;
+  @apply bg-background font-sans text-foreground;
 }
