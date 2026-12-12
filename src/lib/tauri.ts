@@ -3,6 +3,7 @@
 // so every command name and its arguments live in one place.
 import { invoke } from "@tauri-apps/api/core";
 
-export function greet(name: string): Promise<string> {
-  return invoke<string>("greet", { name });
+/** Clones `url` into `path`. Resolves to the cloned repo's working directory; rejects with the git error message. */
+export function cloneRepository(url: string, path: string): Promise<string> {
+  return invoke<string>("clone_repository", { url, path });
 }
