@@ -1,15 +1,43 @@
+import { open } from "@tauri-apps/plugin-dialog";
 import { FolderSearch } from "lucide-react";
 import { useState } from "react";
 
-import Button from "./ui/button";
-import Input from "./ui/input";
+import Button from "../../components/ui/button";
+import Input from "../../components/ui/input";
+import Toast from "../../components/ui/toast";
+import { addRepository } from "../../lib/repositories";
+import { cloneRepository } from "../../lib/tauri";
 
-export default function CloneRepositoryTemplate() {
-  const [repoUrl, setRepoUrl] = useState("");
-  const [clonePath, setClonePath] = useState("");
+export default function CloneRepositoryForm() {
+  const [repoUrl, setRepoUrl] = useState<string>("");
+  const [clonePath, setClonePath] = useState<string>("");
+  const [isRepoCloning, setIsRepoCloning] = useState<boolean>(false);
+  const [isRepoCloningError, setIsRepoCloningError] = useState<null | string>(
+    null,
+  );
 
-  function handleClone() {
-    // TODO: start the clone
+  async function handleClone() {
+    setIsRepoCloning(true);
+    setIsRepoCloningError(null);
+    try {
+      const repoPath = await cloneRepository(repoUrl, clonePath);
+
+      await addRepository(repoPath);
+    } catch (e) {
+      setIsRepoCloningError(String(e));
+    }
+    setIsRepoCloning(false);
+  }
+
+  async function handleFilePick() {
+    const selected = await open({
+      directory: true,
+      multiple: false,
+      title: "Choose where to clone the repository",
+    });
+    if (selected) {
+      setClonePath(String(selected));
+    }
   }
 
   return (
@@ -54,10 +82,12 @@ export default function CloneRepositoryTemplate() {
               aria-describedby="clone-path-hint"
             />
             <Button
+              type="button"
               variant={"outline"}
               className="flex-1"
               aria-label="Choose folder"
               title="Choose folder"
+              onClick={handleFilePick}
             >
               <FolderSearch />
             </Button>
@@ -68,8 +98,9 @@ export default function CloneRepositoryTemplate() {
         </div>
       </div>
       <Button type="submit" disabled={repoUrl.trim() === ""}>
-        Clone repository
+        {isRepoCloning ? "Cloning repository..." : "Clone repository"}
       </Button>
+      {isRepoCloningError !== null && <Toast>{isRepoCloningError}</Toast>}
     </form>
   );
 }
