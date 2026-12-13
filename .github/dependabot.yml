@@ -2,7 +2,7 @@ version: 2
 
 # Tauri JS packages (@tauri-apps/*) and Rust crates (tauri, tauri-*) must stay
 # on the same major.minor release. A multi-ecosystem group bumps both sides in
-# one PR, so they never drift apart (CI checks this with `bun run check:tauri`).
+# one PR, so they never drift apart.
 multi-ecosystem-groups:
   tauri:
     schedule:
