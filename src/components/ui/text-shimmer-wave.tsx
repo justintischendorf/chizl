@@ -1,7 +1,4 @@
-"use client";
-
 import { motion, type Transition } from "motion/react";
-import { type JSX } from "react";
 
 import { cn } from "../../lib/utils";
 
@@ -38,12 +35,8 @@ export function TextShimmerWave({
   transition,
   style,
 }: TextShimmerWaveProps) {
-  const MotionComponent = motion.create(
-    Component as keyof JSX.IntrinsicElements,
-  );
-
   return (
-    <MotionComponent
+    <Component
       className={cn("relative inline-block perspective-normal", className)}
       style={
         {
@@ -92,6 +85,6 @@ export function TextShimmerWave({
           </motion.span>
         );
       })}
-    </MotionComponent>
+    </Component>
   );
 }
