@@ -3,6 +3,7 @@ import { ChevronRight, FolderCode, Plus } from "lucide-react";
 import logo from "../../assets/app-icon.svg";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
+import { WanderingEyes } from "../../components/ui/wandering-eyes";
 import CloneRepositoryForm from "./clone-repository-form";
 
 export default function WelcomeScreen() {
@@ -14,9 +15,12 @@ export default function WelcomeScreen() {
         className="absolute top-1/2 -left-37.5 w-100 -translate-y-1/2 mask-r-from-40% mask-r-to-95% opacity-15 lg:w-150"
       />
       <div className="relative flex flex-row">
-        <div className="flex-2 pr-5">
+        <div className="relative flex-2 pr-5">
           <h1 className="flex flex-col text-4xl font-bold">
-            <span className="text-foreground">Let's carve out</span>
+            <span className="flex items-center gap-3 text-foreground">
+              Let's carve out
+              <WanderingEyes className="h-[1.1em] [--duration:16s]" />
+            </span>
             <span className="text-primary">your first repository.</span>
           </h1>
           <p className="mt-5 text-muted-foreground">
@@ -27,6 +31,9 @@ export default function WelcomeScreen() {
             <p className="text-sm text-muted-foreground">Start locally</p>
             <div className="rounded-xl border border-border bg-muted">
               <Button
+                type="button"
+                aria-label="Create repository"
+                title="Create repository"
                 variant={"ghost"}
                 className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
               >
@@ -47,6 +54,9 @@ export default function WelcomeScreen() {
               </Button>
               <Separator></Separator>
               <Button
+                type="button"
+                aria-label="Add existing repository"
+                title="Add existing repository"
                 variant={"ghost"}
                 className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
               >

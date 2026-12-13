@@ -2,8 +2,10 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { FolderSearch } from "lucide-react";
 import { useState } from "react";
 
+import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import Input from "../../components/ui/input";
+import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
 import Toast from "../../components/ui/toast";
 import { addRepository } from "../../lib/repositories";
 import { cloneRepository } from "../../lib/tauri";
@@ -24,6 +26,8 @@ export default function CloneRepositoryForm() {
 
       await addRepository(repoPath);
     } catch (e) {
+      setRepoUrl("");
+      setClonePath("");
       setIsRepoCloningError(String(e));
     }
     setIsRepoCloning(false);
@@ -60,9 +64,11 @@ export default function CloneRepositoryForm() {
             Repository URL
           </label>
           <Input
+            required
             id="repo-url"
             placeholder="https://host/owner/repo.git"
             value={repoUrl}
+            className="placeholder:font-mono"
             onChange={(e) => setRepoUrl(e.target.value)}
           />
         </div>
@@ -72,13 +78,14 @@ export default function CloneRepositoryForm() {
           </label>
           <div className="flex gap-1">
             <Input
+              required
               id="clone-path"
               value={clonePath}
               onChange={(e) => {
                 setClonePath(e.target.value);
               }}
               placeholder="~/Developer/repo"
-              className="flex-10"
+              className="flex-10 placeholder:font-mono"
               aria-describedby="clone-path-hint"
             />
             <Button
@@ -97,10 +104,30 @@ export default function CloneRepositoryForm() {
           </p>
         </div>
       </div>
-      <Button type="submit" disabled={repoUrl.trim() === ""}>
-        {isRepoCloning ? "Cloning repository..." : "Clone repository"}
+      <Button
+        type="submit"
+        aria-label="Submit"
+        title="Clone repository"
+        disabled={isRepoCloning || repoUrl.trim() === ""}
+        aria-busy={isRepoCloning}
+        className={isRepoCloning ? "disabled:opacity-100" : "text-foreground"}
+      >
+        {isRepoCloning ? (
+          <>
+            <TextShimmerWave className="text-foreground" duration={1.4}>
+              Cloning
+            </TextShimmerWave>
+            <BouncingDots className="w-6" />
+          </>
+        ) : (
+          "Clone repository"
+        )}
       </Button>
-      {isRepoCloningError !== null && <Toast>{isRepoCloningError}</Toast>}
+      {isRepoCloningError !== null && (
+        <Toast variant={"error"} title="Cloning failed">
+          {isRepoCloningError}
+        </Toast>
+      )}
     </form>
   );
 }
