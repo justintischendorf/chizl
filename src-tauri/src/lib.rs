@@ -36,9 +36,15 @@ fn inspect_folder(path: String) -> Result<FolderInfo, String> {
     match git2::Repository::open(&path) {
         Ok(repo) => Ok(FolderInfo {
             is_repository: true,
-            branch: repo.head().ok().and_then(|h| h.shorthand().ok().map(String::from)),
+            branch: repo
+                .head()
+                .ok()
+                .and_then(|h| h.shorthand().ok().map(String::from)),
         }),
-        Err(_) => Ok(FolderInfo { is_repository: false, branch: None }),
+        Err(_) => Ok(FolderInfo {
+            is_repository: false,
+            branch: None,
+        }),
     }
 }
 
@@ -48,7 +54,11 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![clone_repository_from_remote, add_existing_repository, inspect_folder])
+        .invoke_handler(tauri::generate_handler![
+            clone_repository_from_remote,
+            add_existing_repository,
+            inspect_folder
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
