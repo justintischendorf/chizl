@@ -61,12 +61,3 @@
 body {
   @apply bg-background font-sans text-foreground;
 }
-
-@keyframes shrink {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
