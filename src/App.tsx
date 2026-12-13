@@ -1,41 +1,27 @@
-import "./App.css";
-import { useEffect, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useEffect } from "react";
 
+import "./App.css";
 import TitleBar from "./components/title-bar";
 import WelcomeScreen from "./features/welcome/welcome-screen";
 import Workspace from "./features/workspace/workspace";
-import {
-  getRepositories,
-  getStore,
-  REPOSITORIES_KEY,
-} from "./lib/repositories";
+import useRepositories from "./hooks/use-repositories";
 
 function App() {
-  const [repositories, setRepositories] = useState<string[]>([]);
+  const { repositories, isLoading } = useRepositories();
 
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-
-    async function loadRepositories() {
-      const store = await getStore();
-      setRepositories(await getRepositories());
-
-      unlisten = await store.onKeyChange<string[]>(
-        REPOSITORIES_KEY,
-        (value) => {
-          setRepositories(value ?? []);
-        },
-      );
-    }
-    void loadRepositories();
-
-    return () => unlisten?.();
-  }, []);
+    if (!isLoading) void getCurrentWindow().show();
+  }, [isLoading]);
 
   return (
     <>
       <TitleBar />
-      {repositories.length === 0 ? <WelcomeScreen /> : <Workspace />}
+      {isLoading ? null : repositories.length === 0 ? (
+        <WelcomeScreen repositories={repositories} />
+      ) : (
+        <Workspace repositories={repositories} />
+      )}
     </>
   );
 }

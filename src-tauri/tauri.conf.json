@@ -24,7 +24,8 @@
         },
         "theme": "Dark",
         "backgroundColor": "#000000",
-        "hiddenTitle": true
+        "hiddenTitle": true,
+        "visible": false
       }
     ],
     "security": {
