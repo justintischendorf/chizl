@@ -12,9 +12,10 @@
     "lint": "oxlint --deny-warnings",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "fmt:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml",
+    "fmt:rust:check": "cargo fmt --manifest-path src-tauri/Cargo.toml --check",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
-    "check:tauri": "bun scripts/check-tauri-versions.ts",
-    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run check:tauri",
+    "check": "bun run fmt:check && bun run fmt:rust:check && bun run lint && bun run typecheck",
     "changelog": "git-cliff -o CHANGELOG.md",
     "release": "git-cliff --bump -o CHANGELOG.md"
   },
@@ -27,6 +28,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.90.0",
     "motion": "^15.0.2",
+    "radix-ui": "^1.8.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tailwind-merge": "^3.7.3"

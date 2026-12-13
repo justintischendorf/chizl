@@ -6,14 +6,20 @@ import {
   Info,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ComponentProps } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type HTMLMotionProps,
+} from "motion/react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { cn } from "../../lib/utils";
 import Button from "./button";
 import CopyButton from "./copy-button";
 
 export const toastVariants = cva(
-  "fixed top-[65px] left-[10%] z-999 flex max-h-[calc(100%-78px)] w-[80%] items-start gap-5 rounded-xl border border-foreground/50 p-5 text-sm text-foreground",
+  "pointer-events-auto fixed top-[65px] left-[10%] z-999 flex max-h-[calc(100%-78px)] w-[80%] flex-col rounded-xl border border-foreground/50 p-2 text-sm text-foreground",
   {
     variants: {
       variant: {
@@ -32,9 +38,10 @@ export const toastVariants = cva(
 
 const iconSize = "size-5 shrink-0";
 
-type ToastProps = Omit<ComponentProps<"div">, "title"> &
+type ToastProps = Omit<HTMLMotionProps<"div">, "title" | "children"> &
   VariantProps<typeof toastVariants> & {
     title: string;
+    children?: ReactNode;
   };
 
 export default function Toast({
@@ -45,86 +52,93 @@ export default function Toast({
   ...props
 }: ToastProps) {
   const [isVisible, setIsVisible] = useState<boolean>(true);
+  const shouldReduceMotion = useReducedMotion();
+  const offscreen = shouldReduceMotion ? 0 : -120;
 
   useEffect(() => {
     if (isVisible && variant !== "error") {
       const timer = setTimeout(() => {
         setIsVisible(false);
-      }, 5000);
+      }, 7000);
 
       return () => clearTimeout(timer);
     }
   });
 
   return (
-    <>
+    <AnimatePresence>
       {isVisible && (
-        <div
-          role="status"
+        <motion.div
+          key="toast"
+          role={variant === "error" ? "alert" : "status"}
           data-slot="toast"
           className={cn(toastVariants({ variant }), className)}
+          initial={{ opacity: 0, y: offscreen, scale: 0.96 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            transition: { type: "spring", stiffness: 380, damping: 28 },
+          }}
+          exit={{
+            opacity: 0,
+            y: offscreen,
+            scale: 0.96,
+            transition: { duration: 0.2, ease: "easeIn" },
+          }}
           {...props}
         >
-          {isVisible && variant !== "error" && (
-            <div className="absolute top-2 left-[10%] h-px w-[80%] overflow-hidden rounded-full bg-foreground/10">
-              <div className="h-full origin-left animate-[shrink_5s_linear_forwards] bg-muted-foreground" />
-            </div>
-          )}
-          <span
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-full",
-              variant === "success"
-                ? "bg-positive/20"
-                : variant === "warning"
-                  ? "bg-warning/20"
-                  : variant === "error"
-                    ? "bg-destructive/20"
-                    : "bg-foreground/10",
-            )}
-          >
-            {variant === "success" ? (
-              <CircleCheck className={iconSize} />
-            ) : variant === "warning" ? (
-              <CircleExclamationPoint className={iconSize} />
-            ) : variant === "error" ? (
-              <CircleX className={iconSize} />
-            ) : (
-              <Info className={iconSize} />
-            )}
-          </span>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col self-stretch">
-            <span className="flex min-h-9 shrink-0 items-center text-base font-bold">
-              {variant !== "error" ? (
-                title
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              className={cn(
+                "flex size-9 shrink-0 items-center justify-center rounded-full",
+                variant === "success"
+                  ? "bg-positive-subdued"
+                  : variant === "warning"
+                    ? "bg-warning-subdued"
+                    : variant === "error"
+                      ? "bg-destructive-subdued"
+                      : "bg-primary-subdued",
+              )}
+            >
+              {variant === "success" ? (
+                <CircleCheck className={iconSize} />
+              ) : variant === "warning" ? (
+                <CircleExclamationPoint className={iconSize} />
+              ) : variant === "error" ? (
+                <CircleX className={iconSize} />
               ) : (
-                <span className="flex items-center gap-3">
-                  <span>{title}</span>
-                  <CopyButton
-                    value={String(children)}
-                    className="bg-background"
-                  />
-                </span>
+                <Info className={iconSize} />
               )}
             </span>
-            <span className="min-h-0 overflow-y-auto text-muted-foreground">
-              {children}
-            </span>
+            <span className="min-w-0 flex-1 text-base font-bold">{title}</span>
+            <div className="flex shrink-0 items-center gap-1">
+              {variant === "error" && (
+                <CopyButton
+                  value={String(children)}
+                  className="bg-background"
+                />
+              )}
+              <Button
+                type="button"
+                aria-label="Close Toast"
+                title="Close Toast"
+                variant={"ghost"}
+                size={"icon-sm"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsVisible(false);
+                }}
+              >
+                <X />
+              </Button>
+            </div>
           </div>
-          <Button
-            type="button"
-            aria-label="Close Toast"
-            title="Close Toast"
-            variant={"ghost"}
-            className="absolute top-2 right-2"
-            onClick={(e) => {
-              e.preventDefault();
-              setIsVisible(false);
-            }}
-          >
-            <X />
-          </Button>
-        </div>
+          <div className="min-h-0 overflow-y-auto pl-2 wrap-break-word text-muted-foreground">
+            {children}
+          </div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 }

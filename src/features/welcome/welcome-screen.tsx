@@ -1,12 +1,21 @@
-import { ChevronRight, FolderCode, Plus } from "lucide-react";
+import { FolderCode, ChevronRight, Plus } from "lucide-react";
+import { useState } from "react";
 
 import logo from "../../assets/app-icon.svg";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
+import AddExistingRepositoryDialog from "./add-existing-repository-dialog";
 import CloneRepositoryForm from "./clone-repository-form";
 
-export default function WelcomeScreen() {
+type WelcomeScreenProps = {
+  repositories: string[];
+};
+
+export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
+  const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
+    useState(false);
+
   return (
     <main className="relative flex min-h-[calc(100vh-3.25rem)] items-center justify-center overflow-hidden p-10 lg:p-20">
       <img
@@ -30,6 +39,7 @@ export default function WelcomeScreen() {
           <div className="mt-10 flex flex-col items-baseline gap-2">
             <p className="text-sm text-muted-foreground">Start locally</p>
             <div className="rounded-xl border border-border bg-muted">
+              <Separator></Separator>
               <Button
                 type="button"
                 aria-label="Create repository"
@@ -38,7 +48,7 @@ export default function WelcomeScreen() {
                 className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
               >
                 <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-primary-foreground p-2">
+                  <div className="rounded-lg bg-primary-subdued p-2">
                     <Plus className="size-4 text-primary" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5">
@@ -52,16 +62,19 @@ export default function WelcomeScreen() {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
-              <Separator></Separator>
               <Button
                 type="button"
-                aria-label="Add existing repository"
-                title="Add existing repository"
+                aria-label="Open add existing repository dialog"
+                title="Open add existing repository dialog"
                 variant={"ghost"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsAddExistingRepositoryOpen(true);
+                }}
                 className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
               >
                 <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-primary-foreground p-2">
+                  <div className="rounded-lg bg-primary-subdued p-2">
                     <FolderCode className="size-4 text-primary" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5">
@@ -75,6 +88,11 @@ export default function WelcomeScreen() {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
+              <AddExistingRepositoryDialog
+                open={isAddExistingRepositoryOpen}
+                onOpenChange={setIsAddExistingRepositoryOpen}
+                repositories={repositories}
+              />
             </div>
           </div>
         </div>

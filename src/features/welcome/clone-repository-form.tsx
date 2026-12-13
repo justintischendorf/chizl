@@ -8,29 +8,26 @@ import Input from "../../components/ui/input";
 import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
 import Toast from "../../components/ui/toast";
 import { addRepository } from "../../lib/repositories";
-import { cloneRepository } from "../../lib/tauri";
+import { cloneRepositoryFromRemote } from "../../lib/tauri";
 
 export default function CloneRepositoryForm() {
-  const [repoUrl, setRepoUrl] = useState<string>("");
-  const [clonePath, setClonePath] = useState<string>("");
-  const [isRepoCloning, setIsRepoCloning] = useState<boolean>(false);
-  const [isRepoCloningError, setIsRepoCloningError] = useState<null | string>(
-    null,
-  );
+  const [url, setUrl] = useState<string>("");
+  const [path, setPath] = useState<string>("");
+  const [isCloning, setIsCloning] = useState<boolean>(false);
+  const [isCloningError, setIsCloningError] = useState<null | string>(null);
 
   async function handleClone() {
-    setIsRepoCloning(true);
-    setIsRepoCloningError(null);
+    setIsCloning(true);
+    setIsCloningError(null);
     try {
-      const repoPath = await cloneRepository(repoUrl, clonePath);
-
+      const repoPath = await cloneRepositoryFromRemote(url, path);
       await addRepository(repoPath);
     } catch (e) {
-      setRepoUrl("");
-      setClonePath("");
-      setIsRepoCloningError(String(e));
+      setUrl("");
+      setPath("");
+      setIsCloningError(String(e));
     }
-    setIsRepoCloning(false);
+    setIsCloning(false);
   }
 
   async function handleFilePick() {
@@ -40,7 +37,7 @@ export default function CloneRepositoryForm() {
       title: "Choose where to clone the repository",
     });
     if (selected) {
-      setClonePath(String(selected));
+      setPath(String(selected));
     }
   }
 
@@ -67,9 +64,9 @@ export default function CloneRepositoryForm() {
             required
             id="repo-url"
             placeholder="https://host/owner/repo.git"
-            value={repoUrl}
+            value={url}
             className="placeholder:font-mono"
-            onChange={(e) => setRepoUrl(e.target.value)}
+            onChange={(e) => setUrl(e.target.value)}
           />
         </div>
         <div className="flex flex-col gap-1 pt-5">
@@ -80,9 +77,9 @@ export default function CloneRepositoryForm() {
             <Input
               required
               id="clone-path"
-              value={clonePath}
+              value={path}
               onChange={(e) => {
-                setClonePath(e.target.value);
+                setPath(e.target.value);
               }}
               placeholder="~/Developer/repo"
               className="flex-10 placeholder:font-mono"
@@ -90,10 +87,10 @@ export default function CloneRepositoryForm() {
             />
             <Button
               type="button"
-              variant={"outline"}
-              className="flex-1"
               aria-label="Choose folder"
               title="Choose folder"
+              variant={"outline"}
+              className="flex-1"
               onClick={handleFilePick}
             >
               <FolderSearch />
@@ -106,13 +103,13 @@ export default function CloneRepositoryForm() {
       </div>
       <Button
         type="submit"
-        aria-label="Submit"
+        aria-label="Clone repository"
         title="Clone repository"
-        disabled={isRepoCloning || repoUrl.trim() === ""}
-        aria-busy={isRepoCloning}
-        className={isRepoCloning ? "disabled:opacity-100" : "text-foreground"}
+        disabled={isCloning || url.trim() === ""}
+        aria-busy={isCloning}
+        className={isCloning ? "disabled:opacity-100" : "text-foreground"}
       >
-        {isRepoCloning ? (
+        {isCloning ? (
           <>
             <TextShimmerWave className="text-foreground" duration={1.4}>
               Cloning
@@ -123,9 +120,9 @@ export default function CloneRepositoryForm() {
           "Clone repository"
         )}
       </Button>
-      {isRepoCloningError !== null && (
+      {isCloningError !== null && (
         <Toast variant={"error"} title="Cloning failed">
-          {isRepoCloningError}
+          {isCloningError}
         </Toast>
       )}
     </form>

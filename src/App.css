@@ -21,12 +21,14 @@
   --color-foreground: #ffffff;
 
   --color-primary: #f472b6;
-  --color-primary-foreground: #3d1029;
+  --color-primary-subdued: #3d1029;
 
   --color-muted: #0d0a10;
   --color-muted-foreground: #a59bae;
   --color-secondary: var(--color-muted);
   --color-secondary-foreground: var(--color-foreground);
+  --color-popover: var(--color-muted);
+  --color-popover-foreground: var(--color-foreground);
 
   --color-destructive: #bf0644;
   --color-destructive-subdued: color-mix(
@@ -53,17 +55,9 @@
 
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
 }
 
 body {
   @apply bg-background font-sans text-foreground;
-}
-
-@keyframes shrink {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
 }
