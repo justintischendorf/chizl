@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump the minor-and-patch group with 6 updates (#6)
 - Keep tauri js packages and rust crates in sync (#7)
 - Welcome screen (#8)
+- Clone repository via https (#9)
+- Clone feedback (#11)
+
+### Removed
+
+- Remove tauri version check
 
 [unreleased]: https://github.com/justintischendorf/chizl/compare/v0.1.0..HEAD
 
