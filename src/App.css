@@ -29,9 +29,23 @@
   --color-secondary-foreground: var(--color-foreground);
 
   --color-destructive: #bf0644;
+  --color-destructive-subdued: color-mix(
+    in srgb,
+    var(--color-destructive) 10%,
+    var(--color-background)
+  );
   --color-warning: #ff6c11;
-  --color-warning-subdued: #fff0e7;
+  --color-warning-subdued: color-mix(
+    in srgb,
+    var(--color-warning) 10%,
+    var(--color-background)
+  );
   --color-positive: #24cc78;
+  --color-positive-subdued: color-mix(
+    in srgb,
+    var(--color-positive) 10%,
+    var(--color-background)
+  );
 
   --color-border: #261e2c;
   --color-input: #322839;
@@ -43,4 +57,13 @@
 
 body {
   @apply bg-background font-sans text-foreground;
+}
+
+@keyframes shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
