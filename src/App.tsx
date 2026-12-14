@@ -17,7 +17,7 @@ function App() {
   return (
     <>
       <TitleBar />
-      {isLoading ? null : repositories.length === 0 ? (
+      {true ? (
         <WelcomeScreen repositories={repositories} />
       ) : (
         <Workspace repositories={repositories} />
@@ -27,3 +27,5 @@ function App() {
 }
 
 export default App;
+
+// isLoading ? null : repositories.length === 0
