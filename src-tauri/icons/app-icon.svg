@@ -3,20 +3,21 @@
   <rect x="100" y="100" width="824" height="824" rx="185" fill="#000"/>
 
   <!-- A "C" chiseled out of irregular quadrilateral shards.
-       Light from the top left; brand color #f472b6 is the middle tone. -->
+       Light from the top left; colors are shades of primary-emphasis #a69be1,
+       a dark primary #4a3f80 and primary-subdued #19152a. -->
   <!-- The C -->
-  <polygon points="730.2,304.5 569.9,226.1 589.5,308.1 693.2,345.9" fill="#f89dcd"/>
-  <polygon points="689.8,351.1 588.4,314.1 564.4,369.9 646.5,398.9" fill="#9f4875"/>
-  <polygon points="557.7,225.5 407.6,267.1 433.9,356.6 577.4,307.6" fill="#fdb2d9"/>
-  <polygon points="577.2,313.6 436.7,361.6 471.6,370.9 553.2,369.4" fill="#82305b"/>
-  <polygon points="397.6,273.4 292.5,409.2 360.3,425.4 423.8,362.9" fill="#fcb6db"/>
-  <polygon points="427.3,366.8 365.2,428.0 407.7,451.7 462.2,376.0" fill="#6e1f48"/>
-  <polygon points="288.4,419.5 290.6,583.5 336.6,546.7 356.2,435.7" fill="#fdb5da"/>
-  <polygon points="361.3,437.3 342.1,545.8 398.6,550.8 403.8,461.0" fill="#82305b"/>
-  <polygon points="294.2,595.1 375.6,736.0 444.3,674.7 340.3,558.2" fill="#f897ca"/>
-  <polygon points="345.7,556.4 447.5,670.3 456.4,629.3 402.3,561.4" fill="#a04976"/>
-  <polygon points="385.1,744.0 556.8,798.5 530.0,737.5 453.7,682.7" fill="#f57aba"/>
-  <polygon points="456.3,677.3 531.0,730.9 552.3,651.3 465.2,636.3" fill="#e56bab"/>
-  <polygon points="569.3,797.3 735.6,722.5 702.5,648.3 542.5,736.3" fill="#ce5d98"/>
-  <polygon points="542.1,729.7 698.6,643.5 647.0,622.8 563.5,650.1" fill="#f577b9"/>
+  <polygon points="730.2,304.5 569.9,226.1 589.5,308.1 693.2,345.9" fill="#c2baea"/>
+  <polygon points="689.8,351.1 588.4,314.1 564.4,369.9 646.5,398.9" fill="#483d7d"/>
+  <polygon points="557.7,225.5 407.6,267.1 433.9,356.6 577.4,307.6" fill="#d1ccf0"/>
+  <polygon points="577.2,313.6 436.7,361.6 471.6,370.9 553.2,369.4" fill="#2c254b"/>
+  <polygon points="397.6,273.4 292.5,409.2 360.3,425.4 423.8,362.9" fill="#d3cef0"/>
+  <polygon points="427.3,366.8 365.2,428.0 407.7,451.7 462.2,376.0" fill="#19152a"/>
+  <polygon points="288.4,419.5 290.6,583.5 336.6,546.7 356.2,435.7" fill="#d3cef0"/>
+  <polygon points="361.3,437.3 342.1,545.8 398.6,550.8 403.8,461.0" fill="#2c254b"/>
+  <polygon points="294.2,595.1 375.6,736.0 444.3,674.7 340.3,558.2" fill="#beb7e9"/>
+  <polygon points="345.7,556.4 447.5,670.3 456.4,629.3 402.3,561.4" fill="#493e7e"/>
+  <polygon points="385.1,744.0 556.8,798.5 530.0,737.5 453.7,682.7" fill="#aca1e3"/>
+  <polygon points="456.3,677.3 531.0,730.9 552.3,651.3 465.2,636.3" fill="#968bd1"/>
+  <polygon points="569.3,797.3 735.6,722.5 702.5,648.3 542.5,736.3" fill="#7a6fb3"/>
+  <polygon points="542.1,729.7 698.6,643.5 647.0,622.8 563.5,650.1" fill="#aaa0e2"/>
 </svg>

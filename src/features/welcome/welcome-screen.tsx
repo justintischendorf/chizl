@@ -5,14 +5,18 @@ import logo from "../../assets/app-icon.svg";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
+import { RepositoryProps } from "../../lib/repositories";
 import AddExistingRepositoryDialog from "./add-existing-repository-dialog";
 import CloneRepositoryForm from "./clone-repository-form";
+import CreateNewRepositoryDialog from "./create-new-repository-dialog";
 
 type WelcomeScreenProps = {
-  repositories: string[];
+  repositories: RepositoryProps[];
 };
 
 export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
+  const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
+    useState(false);
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
     useState(false);
 
@@ -30,7 +34,9 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
               Let's carve out
               <WanderingEyes className="h-[1.1em] [--duration:16s]" />
             </span>
-            <span className="text-primary">your first repository.</span>
+            <span className="text-primary-emphasis">
+              your first repository.
+            </span>
           </h1>
           <p className="mt-5 text-muted-foreground">
             Chizl doesn't know any repositories yet. Clone one, start something
@@ -45,11 +51,15 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 aria-label="Create repository"
                 title="Create repository"
                 variant={"ghost"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsCreateNewRepositoryOpen(true);
+                }}
                 className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
-                    <Plus className="size-4 text-primary" />
+                    <Plus className="size-4 text-primary-emphasis" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5">
                     <p className="text-sm text-foreground">
@@ -62,6 +72,11 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
+              <CreateNewRepositoryDialog
+                open={isCreateNewRepositoryOpen}
+                onOpenChange={setIsCreateNewRepositoryOpen}
+                repositories={repositories}
+              />
               <Button
                 type="button"
                 aria-label="Open add existing repository dialog"
@@ -75,7 +90,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
-                    <FolderCode className="size-4 text-primary" />
+                    <FolderCode className="size-4 text-primary-emphasis" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5">
                     <p className="text-sm text-foreground">
@@ -96,7 +111,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
             </div>
           </div>
         </div>
-        <CloneRepositoryForm />
+        <CloneRepositoryForm repositories={repositories} />
       </div>
     </main>
   );

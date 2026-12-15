@@ -13,18 +13,23 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog";
 import Input from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
 import Separator from "../../components/ui/separator";
 import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
 import Toast from "../../components/ui/toast";
-import { expandHomeDir, trimTrailingSeparators } from "../../lib/paths";
-import { addRepository } from "../../lib/repositories";
+import {
+  addRepository,
+  getBaseName,
+  normalizePath,
+  type RepositoryProps,
+} from "../../lib/repositories";
 import { addExistingRepository } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
 
 type AddExistingRepositoryProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  repositories: string[];
+  repositories: RepositoryProps[];
 };
 
 export default function AddExistingRepositoryDialog({
@@ -33,46 +38,44 @@ export default function AddExistingRepositoryDialog({
   repositories,
 }: AddExistingRepositoryProps) {
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [isCloning, setIsCloning] = useState<boolean>(false);
-  const [isCloningError, setIsCloningError] = useState<null | string>(null);
+  const [isAdding, setIsAdding] = useState<boolean>(false);
+  const [addingError, setAddingError] = useState<null | string>(null);
   const [errorKey, setErrorKey] = useState<number>(0);
   const [path, setPath] = useState<string>("");
-  const normalizedPath = trimTrailingSeparators(path);
-  const repoName = normalizedPath.split(/[\\/]/).at(-1) ?? "";
+  const repoName = getBaseName(path);
 
   function showError(message: string) {
-    setIsCloningError(message);
+    setAddingError(message);
     setErrorKey((key) => key + 1);
   }
 
-  async function handleClone() {
-    const resolvedPath = await expandHomeDir(normalizedPath);
+  async function handleAdd() {
     const isAlreadyAdded = repositories.some(
-      (repo) => trimTrailingSeparators(repo) === resolvedPath,
+      (repo) => normalizePath(repo.repoPath) === normalizePath(path),
     );
     if (isAlreadyAdded) {
-      showError("Repository already added");
+      showError("Repository already exists");
       return;
     }
 
-    setIsCloning(true);
-    setIsCloningError(null);
+    setIsAdding(true);
+    setAddingError(null);
     try {
-      const repoPath = await addExistingRepository(resolvedPath);
-      await addRepository(repoPath);
-    } catch (e) {
-      setPath("");
+      const repoPath = await addExistingRepository(path);
+      await addRepository({ repoPath, repoName });
       handleOpenChange(false);
+    } catch (e) {
       showError(String(e));
+    } finally {
+      setIsAdding(false);
     }
-    setIsCloning(false);
   }
 
   async function handleFilePick() {
     const selected = await openFinder({
       directory: true,
       multiple: false,
-      title: "Choose where to clone the repository",
+      title: "Choose a repository",
     });
     if (selected) {
       setPath(String(selected));
@@ -111,7 +114,7 @@ export default function AddExistingRepositoryDialog({
       <DialogContent className="sm:max-w-120 lg:max-w-140">
         <DialogHeader className="flex flex-row gap-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
-            <FolderCode className="size-5 shrink-0 text-primary" />
+            <FolderCode className="size-5 shrink-0 text-primary-emphasis" />
           </span>
           <div className="flex flex-col gap-1">
             <DialogTitle>Add an existing repository</DialogTitle>
@@ -123,7 +126,7 @@ export default function AddExistingRepositoryDialog({
         <Separator />
         <div
           className={cn(
-            "flex h-20 w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-muted-foreground/30 bg-muted/20 text-xs",
+            "flex h-20 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted/20 text-xs",
             isDragging && "border-primary bg-primary-subdued/20",
           )}
         >
@@ -136,30 +139,27 @@ export default function AddExistingRepositoryDialog({
               title="Choose repository"
               variant={"link"}
               onClick={handleFilePick}
-              className="translate-y-[0.5px] p-0 text-xs text-primary"
+              className="h-auto p-0 align-baseline text-xs text-primary-emphasis"
             >
               choose one
             </Button>
           </p>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="repository-path" className="text-xs text-foreground">
-            Add from
-          </label>
+          <Label htmlFor="repository-path">Add from</Label>
           <Input
             required
-            id="repository-path"
+            id="new-repository-path"
             value={path}
             onChange={(e) => {
               setPath(e.target.value);
             }}
-            placeholder="~/Developer/repo"
-            className="font-mono"
-            aria-describedby="repository-path-hint"
+            placeholder="/path/to/repository"
+            aria-describedby="new-repository-path-hint"
           />
           {path !== "" && (
-            <div className="flex items-center gap-1">
-              <Info className="size-3 shrink-0 text-warning" />
+            <div className="flex items-start gap-1 contain-inline-size">
+              <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
               <span className="text-xs text-muted-foreground">
                 Your repository name will be{" "}
                 <span className="text-foreground">{repoName}</span>.
@@ -182,12 +182,12 @@ export default function AddExistingRepositoryDialog({
             type="button"
             aria-label="Add repository"
             title="Add repository"
-            disabled={isCloning || path === ""}
-            aria-busy={isCloning}
-            onClick={handleClone}
-            className={isCloning ? "disabled:opacity-100" : "text-foreground"}
+            disabled={isAdding || path === ""}
+            aria-busy={isAdding}
+            onClick={handleAdd}
+            className={isAdding ? "disabled:opacity-100" : "text-foreground"}
           >
-            {isCloning ? (
+            {isAdding ? (
               <>
                 <TextShimmerWave className="text-foreground" duration={1.4}>
                   Adding
@@ -200,9 +200,13 @@ export default function AddExistingRepositoryDialog({
           </Button>
         </div>
       </DialogContent>
-      {isCloningError !== null && (
-        <Toast key={errorKey} variant={"error"} title="Adding failed">
-          {isCloningError}
+      {addingError !== null && (
+        <Toast
+          key={errorKey}
+          variant={"error"}
+          title="Adding repository failed"
+        >
+          {addingError}
         </Toast>
       )}
     </Dialog>

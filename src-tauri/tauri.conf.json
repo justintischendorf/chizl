@@ -13,9 +13,9 @@
     "windows": [
       {
         "title": "Chizl",
-        "width": 900,
+        "width": 950,
         "height": 600,
-        "minWidth": 900,
+        "minWidth": 950,
         "minHeight": 600,
         "titleBarStyle": "Overlay",
         "trafficLightPosition": {

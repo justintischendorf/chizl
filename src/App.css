@@ -20,38 +20,50 @@
   --color-background: #000000;
   --color-foreground: #ffffff;
 
-  --color-primary: #f472b6;
-  --color-primary-subdued: #3d1029;
+  --color-primary: #6555a8;
+  --color-primary-foreground: #faf7ff;
+  --color-primary-emphasis: #a69be1;
+  --color-primary-subdued: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    var(--color-background)
+  );
 
-  --color-muted: #0d0a10;
+  --color-secondary: #7866bc;
+  --color-secondary-foreground: #ffffff;
+
+  --color-muted: #0e0e0f;
   --color-muted-foreground: #a59bae;
-  --color-secondary: var(--color-muted);
-  --color-secondary-foreground: var(--color-foreground);
-  --color-popover: var(--color-muted);
-  --color-popover-foreground: var(--color-foreground);
+
+  --color-border: #1e1e1e;
+  --color-input: #292929;
 
   --color-destructive: #bf0644;
+  --color-warning: #ff6c11;
+  --color-positive: #24cc78;
+
+  --color-popover: #0f0f10;
+  --color-popover-foreground: #ffffff;
+
+  --color-ring: #ae84f5;
+
   --color-destructive-subdued: color-mix(
     in srgb,
     var(--color-destructive) 10%,
     var(--color-background)
   );
-  --color-warning: #ff6c11;
+
   --color-warning-subdued: color-mix(
     in srgb,
     var(--color-warning) 10%,
     var(--color-background)
   );
-  --color-positive: #24cc78;
+
   --color-positive-subdued: color-mix(
     in srgb,
     var(--color-positive) 10%,
     var(--color-background)
   );
-
-  --color-border: #261e2c;
-  --color-input: #322839;
-  --color-ring: var(--color-primary);
 
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
