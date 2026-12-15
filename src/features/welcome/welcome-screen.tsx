@@ -8,12 +8,15 @@ import { WanderingEyes } from "../../components/ui/wandering-eyes";
 import { RepositoryProps } from "../../lib/repositories";
 import AddExistingRepositoryDialog from "./add-existing-repository-dialog";
 import CloneRepositoryForm from "./clone-repository-form";
+import CreateNewRepositoryDialog from "./create-new-repository-dialog";
 
 type WelcomeScreenProps = {
   repositories: RepositoryProps[];
 };
 
 export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
+  const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
+    useState(false);
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
     useState(false);
 
@@ -46,6 +49,10 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 aria-label="Create repository"
                 title="Create repository"
                 variant={"ghost"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsCreateNewRepositoryOpen(true);
+                }}
                 className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
               >
                 <div className="flex items-center gap-3">
@@ -63,6 +70,11 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
+              <CreateNewRepositoryDialog
+                open={isCreateNewRepositoryOpen}
+                onOpenChange={setIsCreateNewRepositoryOpen}
+                repositories={repositories}
+              />
               <Button
                 type="button"
                 aria-label="Open add existing repository dialog"
