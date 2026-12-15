@@ -5,11 +5,12 @@ import logo from "../../assets/app-icon.svg";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
+import { RepositoryProps } from "../../lib/repositories";
 import AddExistingRepositoryDialog from "./add-existing-repository-dialog";
 import CloneRepositoryForm from "./clone-repository-form";
 
 type WelcomeScreenProps = {
-  repositories: string[];
+  repositories: RepositoryProps[];
 };
 
 export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
@@ -96,7 +97,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
             </div>
           </div>
         </div>
-        <CloneRepositoryForm />
+        <CloneRepositoryForm repositories={repositories} />
       </div>
     </main>
   );

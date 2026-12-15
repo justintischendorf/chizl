@@ -1,33 +1,67 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { FolderSearch } from "lucide-react";
+import { FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import Input from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
 import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
 import Toast from "../../components/ui/toast";
-import { addRepository } from "../../lib/repositories";
+import {
+  addRepository,
+  getBaseName,
+  normalizePath,
+  type RepositoryProps,
+} from "../../lib/repositories";
 import { cloneRepositoryFromRemote } from "../../lib/tauri";
 
-export default function CloneRepositoryForm() {
+type CloneRepositoryFormProps = {
+  repositories: RepositoryProps[];
+};
+
+export default function CloneRepositoryForm({
+  repositories,
+}: CloneRepositoryFormProps) {
   const [url, setUrl] = useState<string>("");
   const [path, setPath] = useState<string>("");
   const [isCloning, setIsCloning] = useState<boolean>(false);
   const [isCloningError, setIsCloningError] = useState<null | string>(null);
+  const [errorKey, setErrorKey] = useState<number>(0);
+  const repoName = getBaseName(url.trim()).replace(/\.git$/, "");
+  const targetPath = `${normalizePath(path)}/${repoName}`;
+
+  function showError(message: string) {
+    setIsCloningError(message);
+    setErrorKey((key) => key + 1);
+  }
 
   async function handleClone() {
+    if (repoName === "") {
+      showError("Could not read a repository name from this URL");
+      return;
+    }
+
+    const isAlreadyAdded = repositories.some(
+      (repo) => normalizePath(repo.repoPath) === targetPath,
+    );
+    if (isAlreadyAdded) {
+      showError("Repository already exists");
+      return;
+    }
+
     setIsCloning(true);
     setIsCloningError(null);
     try {
-      const repoPath = await cloneRepositoryFromRemote(url, path);
-      await addRepository(repoPath);
-    } catch (e) {
+      const repoPath = await cloneRepositoryFromRemote(url, targetPath);
+      await addRepository({ repoPath, repoName });
       setUrl("");
       setPath("");
-      setIsCloningError(String(e));
+    } catch (e) {
+      showError(String(e));
+    } finally {
+      setIsCloning(false);
     }
-    setIsCloning(false);
   }
 
   async function handleFilePick() {
@@ -57,22 +91,17 @@ export default function CloneRepositoryForm() {
           </p>
         </div>
         <div className="flex flex-col gap-1 pt-5">
-          <label htmlFor="repo-url" className="text-xs text-foreground">
-            Repository URL
-          </label>
+          <Label htmlFor="repo-url">Repository URL</Label>
           <Input
             required
             id="repo-url"
             placeholder="https://host/owner/repo.git"
             value={url}
-            className="placeholder:font-mono"
             onChange={(e) => setUrl(e.target.value)}
           />
         </div>
         <div className="flex flex-col gap-1 pt-5">
-          <label htmlFor="clone-path" className="text-xs text-foreground">
-            Clone into
-          </label>
+          <Label htmlFor="clone-path">Clone into</Label>
           <div className="flex gap-1">
             <Input
               required
@@ -81,8 +110,8 @@ export default function CloneRepositoryForm() {
               onChange={(e) => {
                 setPath(e.target.value);
               }}
-              placeholder="~/Developer/repo"
-              className="flex-10 placeholder:font-mono"
+              placeholder="/path/to/projects"
+              className="flex-10"
               aria-describedby="clone-path-hint"
             />
             <Button
@@ -90,22 +119,36 @@ export default function CloneRepositoryForm() {
               aria-label="Choose folder"
               title="Choose folder"
               variant={"outline"}
-              className="flex-1"
               onClick={handleFilePick}
             >
               <FolderSearch />
             </Button>
           </div>
-          <p id="clone-path-hint" className="text-xs text-muted-foreground">
-            Chizl will create a new folder for the repository here.
-          </p>
+          {path !== "" && (
+            <div className="flex items-start gap-1 contain-inline-size">
+              <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
+              <span
+                id="clone-path-hint"
+                className="min-w-0 text-xs wrap-anywhere text-muted-foreground"
+              >
+                {repoName ? (
+                  <>
+                    Will be cloned into{" "}
+                    <span className="text-foreground">{targetPath}</span>.
+                  </>
+                ) : (
+                  "Chizl will create a new folder for the repository here."
+                )}
+              </span>
+            </div>
+          )}
         </div>
       </div>
       <Button
         type="submit"
         aria-label="Clone repository"
         title="Clone repository"
-        disabled={isCloning || url.trim() === ""}
+        disabled={isCloning || url.trim() === "" || path.trim() === ""}
         aria-busy={isCloning}
         className={isCloning ? "disabled:opacity-100" : "text-foreground"}
       >
@@ -121,7 +164,11 @@ export default function CloneRepositoryForm() {
         )}
       </Button>
       {isCloningError !== null && (
-        <Toast variant={"error"} title="Cloning failed">
+        <Toast
+          key={errorKey}
+          variant={"error"}
+          title="Cloning repository failed"
+        >
           {isCloningError}
         </Toast>
       )}

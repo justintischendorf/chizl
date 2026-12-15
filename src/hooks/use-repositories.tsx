@@ -4,10 +4,11 @@ import {
   getRepositories,
   getStore,
   REPOSITORIES_KEY,
+  RepositoryProps,
 } from "../lib/repositories";
 
 export default function useRepositories() {
-  const [repositories, setRepositories] = useState<string[]>([]);
+  const [repositories, setRepositories] = useState<RepositoryProps[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export default function useRepositories() {
         const store = await getStore();
         setRepositories(await getRepositories());
 
-        unlisten = await store.onKeyChange<string[]>(
+        unlisten = await store.onKeyChange<RepositoryProps[]>(
           REPOSITORIES_KEY,
           (value) => {
             setRepositories(value ?? []);
