@@ -20,13 +20,19 @@
   --color-background: #000000;
   --color-foreground: #ffffff;
 
-  --color-primary: #ae84f5;
-  --color-primary-subdued: #200b43;
+  --color-primary: #6555a8;
+  --color-primary-foreground: #faf7ff;
+  --color-primary-emphasis: #a69be1;
+  --color-primary-subdued: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    var(--color-background)
+  );
 
-  --color-secondary: #48199a;
+  --color-secondary: #7866bc;
   --color-secondary-foreground: #ffffff;
 
-  --color-muted: #0f0f10;
+  --color-muted: #0e0e0f;
   --color-muted-foreground: #a59bae;
 
   --color-border: #1e1e1e;
