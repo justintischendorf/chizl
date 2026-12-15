@@ -34,7 +34,9 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
               Let's carve out
               <WanderingEyes className="h-[1.1em] [--duration:16s]" />
             </span>
-            <span className="text-primary">your first repository.</span>
+            <span className="text-primary-emphasis">
+              your first repository.
+            </span>
           </h1>
           <p className="mt-5 text-muted-foreground">
             Chizl doesn't know any repositories yet. Clone one, start something
@@ -57,7 +59,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
-                    <Plus className="size-4 text-primary" />
+                    <Plus className="size-4 text-primary-emphasis" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5">
                     <p className="text-sm text-foreground">
@@ -88,7 +90,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
-                    <FolderCode className="size-4 text-primary" />
+                    <FolderCode className="size-4 text-primary-emphasis" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5">
                     <p className="text-sm text-foreground">
