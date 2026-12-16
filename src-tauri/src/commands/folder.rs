@@ -1,5 +1,6 @@
-use git2::Repository;
 use std::path::Path;
+
+use crate::git::git;
 
 #[derive(serde::Serialize)]
 pub struct FolderInfo {
@@ -9,20 +10,21 @@ pub struct FolderInfo {
 
 #[tauri::command]
 pub fn inspect_folder(path: String) -> Result<FolderInfo, String> {
-    if !Path::new(&path).is_dir() {
+    let dir = Path::new(&path);
+    if !dir.is_dir() {
         return Err("No folder found at this path".into());
     }
-    match Repository::open(&path) {
-        Ok(repo) => Ok(FolderInfo {
-            is_repository: true,
-            branch: repo
-                .head()
-                .ok()
-                .and_then(|h| h.shorthand().ok().map(String::from)),
-        }),
-        Err(_) => Ok(FolderInfo {
+    if git(dir, &["rev-parse", "--is-inside-work-tree"]).is_err() {
+        return Ok(FolderInfo {
             is_repository: false,
             branch: None,
-        }),
+        });
     }
+    let branch = git(dir, &["branch", "--show-current"])
+        .ok()
+        .filter(|b| !b.is_empty());
+    Ok(FolderInfo {
+        is_repository: true,
+        branch,
+    })
 }

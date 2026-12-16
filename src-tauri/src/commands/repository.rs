@@ -1,5 +1,4 @@
 use chrono::Datelike;
-use git2::Repository;
 use std::path::Path;
 
 use crate::git::git;
@@ -8,9 +7,10 @@ use crate::templates::{GitIgnoreOption, LicenseOption};
 #[tauri::command]
 pub async fn clone_repository_from_remote(url: String, path: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let repo = Repository::clone(&url, &path).map_err(|e| e.to_string())?;
-        let workdir = repo.workdir().unwrap_or_else(|| repo.path());
-        Ok(workdir.display().to_string())
+        let dir = Path::new(&path);
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        git(dir, &["clone", "--", &url, "."])?;
+        Ok(path)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -19,9 +19,11 @@ pub async fn clone_repository_from_remote(url: String, path: String) -> Result<S
 #[tauri::command]
 pub async fn add_existing_repository(path: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let repo = Repository::open(&path).map_err(|e| e.to_string())?;
-        let workdir = repo.workdir().unwrap_or_else(|| repo.path());
-        Ok(workdir.display().to_string())
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err("No folder found at this path".into());
+        }
+        git(dir, &["rev-parse", "--show-toplevel"])
     })
     .await
     .map_err(|e| e.to_string())?
