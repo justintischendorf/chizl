@@ -1,3 +1,7 @@
+import { useState } from "react";
+
+import { WorkspaceSidebar } from "../../components/workspace-sidebar";
+import WorkspaceSidebarInset from "../../components/workspace-sidebar-inset";
 import { RepositoryProps } from "../../lib/repositories";
 
 export default function Workspace({
@@ -5,11 +9,19 @@ export default function Workspace({
 }: {
   repositories: RepositoryProps[];
 }) {
+  const [selectedPath, setSelectedPath] = useState(repositories[0]?.repoPath);
+  const selected =
+    repositories.find((repo) => repo.repoPath === selectedPath) ??
+    repositories[0];
+
   return (
-    <ul>
-      {repositories.map((repo) => (
-        <li key={repo.repoPath}>{repo.repoName}</li>
-      ))}
-    </ul>
+    <div className="flex h-[calc(100svh-3.25rem)] w-full">
+      <WorkspaceSidebar
+        repositories={repositories}
+        selectedPath={selected?.repoPath}
+        onSelect={setSelectedPath}
+      />
+      <WorkspaceSidebarInset selected={selected} />
+    </div>
   );
 }

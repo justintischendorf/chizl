@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add existing repository (#12)
+- Add stars to app icon
+
 ### Changed
 
 - Init tauri + react app with tailwind, oxlint and oxfmt
@@ -20,10 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Welcome screen (#8)
 - Clone repository via https (#9)
 - Clone feedback (#11)
-
-### Removed
-
-- Remove tauri version check
+- Bump the minor-and-patch group with 3 updates (#13)
+- Create new repository (#14)
+- Replace git2 with git cli (#15)
 
 [unreleased]: https://github.com/justintischendorf/chizl/compare/v0.1.0..HEAD
 

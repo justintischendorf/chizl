@@ -6,6 +6,14 @@ import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import { Checkbox } from "../../components/ui/checkbox";
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "../../components/ui/combobox";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -14,10 +22,6 @@ import {
 } from "../../components/ui/dialog";
 import Input from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "../../components/ui/native-select";
 import Separator from "../../components/ui/separator";
 import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
 import Toast from "../../components/ui/toast";
@@ -31,6 +35,29 @@ import {
   initializeNewRepository,
   LicenseOption,
 } from "../../lib/tauri";
+
+type Option<T> = { value: T; label: string };
+
+const GITIGNORE_OPTIONS: Option<GitIgnoreOption>[] = [
+  { value: "none", label: "None" },
+  { value: "node", label: "Node" },
+  { value: "python", label: "Python" },
+  { value: "java", label: "Java" },
+  { value: "csharp", label: "C#" },
+  { value: "c", label: "C" },
+  { value: "cpp", label: "C++" },
+  { value: "go", label: "Go" },
+  { value: "rust", label: "Rust" },
+  { value: "swift", label: "Swift" },
+  { value: "ruby", label: "Ruby" },
+];
+
+const LICENSE_OPTIONS: Option<LicenseOption>[] = [
+  { value: "none", label: "None" },
+  { value: "mit", label: "MIT" },
+  { value: "apache", label: "Apache 2.0" },
+  { value: "gpl", label: "GPL 3.0" },
+];
 
 type CreateNewRepositoryProps = {
   open: boolean;
@@ -52,6 +79,9 @@ export default function CreateNewRepositoryDialog({
   const [isCreating, setIsCreating] = useState<boolean>(false);
   const [isCreatingError, setIsCreatingError] = useState<null | string>(null);
   const [errorKey, setErrorKey] = useState<number>(0);
+  const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
 
   function showError(message: string) {
     setIsCreatingError(message);
@@ -157,6 +187,7 @@ export default function CreateNewRepositoryDialog({
                 aria-label="Choose folder"
                 title="Choose folder"
                 variant={"outline"}
+                size={"sm"}
                 onClick={handleFilePick}
               >
                 <FolderSearch />
@@ -198,45 +229,60 @@ export default function CreateNewRepositoryDialog({
               <Separator />
               <div className="flex flex-col gap-1">
                 <Label htmlFor="gitignore-template">.gitignore template</Label>
-                <NativeSelect
-                  id="gitignore-template"
-                  className="w-full"
-                  value={gitIgnoreOption}
-                  onChange={(e) =>
-                    setGitIgnoreOption(e.target.value as GitIgnoreOption)
+                <Combobox
+                  items={GITIGNORE_OPTIONS}
+                  value={GITIGNORE_OPTIONS.find(
+                    (option) => option.value === gitIgnoreOption,
+                  )}
+                  onValueChange={(option) =>
+                    setGitIgnoreOption(option?.value ?? "none")
                   }
                 >
-                  <NativeSelectOption value="none">None</NativeSelectOption>
-                  <NativeSelectOption value="node">Node</NativeSelectOption>
-                  <NativeSelectOption value="python">Python</NativeSelectOption>
-                  <NativeSelectOption value="java">Java</NativeSelectOption>
-                  <NativeSelectOption value="csharp">C#</NativeSelectOption>
-                  <NativeSelectOption value="c">C</NativeSelectOption>
-                  <NativeSelectOption value="cpp">C++</NativeSelectOption>
-                  <NativeSelectOption value="go">Go</NativeSelectOption>
-                  <NativeSelectOption value="rust">Rust</NativeSelectOption>
-                  <NativeSelectOption value="swift">Swift</NativeSelectOption>
-                  <NativeSelectOption value="ruby">Ruby</NativeSelectOption>
-                </NativeSelect>
+                  <ComboboxInput
+                    id="gitignore-template"
+                    className="w-full"
+                    placeholder="None"
+                  />
+                  <ComboboxContent container={popupContainer}>
+                    <ComboboxEmpty>No template found.</ComboboxEmpty>
+                    <ComboboxList>
+                      {(option: Option<GitIgnoreOption>) => (
+                        <ComboboxItem key={option.value} value={option}>
+                          {option.label}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
               </div>
               <Separator />
               <div className="flex flex-col gap-1">
                 <Label htmlFor="license">License</Label>
-                <NativeSelect
-                  id="license"
-                  className="w-full"
-                  value={licenseOption}
-                  onChange={(e) =>
-                    setLicenseOption(e.target.value as LicenseOption)
+                <Combobox
+                  items={LICENSE_OPTIONS}
+                  value={LICENSE_OPTIONS.find(
+                    (option) => option.value === licenseOption,
+                  )}
+                  onValueChange={(option) =>
+                    setLicenseOption(option?.value ?? "none")
                   }
                 >
-                  <NativeSelectOption value="none">None</NativeSelectOption>
-                  <NativeSelectOption value="mit">MIT</NativeSelectOption>
-                  <NativeSelectOption value="apache">
-                    Apache 2.0
-                  </NativeSelectOption>
-                  <NativeSelectOption value="gpl">GPL 3.0</NativeSelectOption>
-                </NativeSelect>
+                  <ComboboxInput
+                    id="license"
+                    className="w-full"
+                    placeholder="None"
+                  />
+                  <ComboboxContent container={popupContainer}>
+                    <ComboboxEmpty>No license found.</ComboboxEmpty>
+                    <ComboboxList>
+                      {(option: Option<LicenseOption>) => (
+                        <ComboboxItem key={option.value} value={option}>
+                          {option.label}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
               </div>
             </div>
           </div>
@@ -275,6 +321,7 @@ export default function CreateNewRepositoryDialog({
             </Button>
           </div>
         </div>
+        <div ref={setPopupContainer} className="absolute top-0 left-0" />
       </DialogContent>
       {isCreatingError !== null && (
         <Toast

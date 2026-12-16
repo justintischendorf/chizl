@@ -1,7 +1,6 @@
 import { FolderCode, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 
-import logo from "../../assets/app-icon.svg";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
@@ -21,12 +20,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
     useState(false);
 
   return (
-    <main className="relative flex min-h-[calc(100vh-3.25rem)] items-center justify-center overflow-hidden p-10 lg:p-20">
-      <img
-        src={logo}
-        alt="Logo"
-        className="absolute top-1/2 -left-37.5 w-100 -translate-y-1/2 mask-r-from-40% mask-r-to-95% opacity-15 lg:w-150"
-      />
+    <main className="flex min-h-[calc(100vh-3.25rem)] items-center justify-center overflow-hidden p-10 lg:p-15">
       <div className="relative flex flex-row">
         <div className="relative flex-2 pr-5">
           <h1 className="flex flex-col text-4xl font-bold">

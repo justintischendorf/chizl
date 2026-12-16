@@ -119,6 +119,7 @@ export default function CloneRepositoryForm({
               aria-label="Choose folder"
               title="Choose folder"
               variant={"outline"}
+              size={"sm"}
               onClick={handleFilePick}
             >
               <FolderSearch />
