@@ -62,7 +62,7 @@ export default function AddExistingRepositoryDialog({
     setAddingError(null);
     try {
       const repoPath = await addExistingRepository(path);
-      await addRepository({ repoPath, repoName });
+      await addRepository({ repoPath, repoName: getBaseName(repoPath) });
       handleOpenChange(false);
     } catch (e) {
       showError(String(e));
