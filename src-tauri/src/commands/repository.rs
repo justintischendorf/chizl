@@ -1,8 +1,7 @@
-use chrono::Datelike;
-use std::path::Path;
-
 use crate::git::git;
 use crate::templates::{GitIgnoreOption, LicenseOption};
+use chrono::Datelike;
+use std::path::Path;
 
 #[tauri::command]
 pub async fn clone_repository_from_remote(url: String, path: String) -> Result<String, String> {

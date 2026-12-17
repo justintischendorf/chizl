@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { normalizePath } from "./repositories";
 
+// -------------------------------------------------------------------> Types
+
 export type GitIgnoreOption =
   | "none"
   | "node"
@@ -16,6 +18,14 @@ export type GitIgnoreOption =
   | "ruby";
 
 export type LicenseOption = "none" | "mit" | "gpl" | "apache";
+
+export type Branch = {
+  name: string;
+  isLocal: boolean;
+  isCurrent: boolean;
+};
+
+// -------------------------------------------------------------------> Repositories
 
 export function cloneRepositoryFromRemote(
   url: string,
@@ -41,4 +51,17 @@ export function initializeNewRepository(
     license,
     withReadme,
   });
+}
+
+// -------------------------------------------------------------------> Branches
+
+export function getRepositoryBranches(path: string): Promise<Branch[]> {
+  return invoke<Branch[]>("get_repository_branches", { path });
+}
+
+export function switchCurrentBranch(
+  path: string,
+  branch: Branch,
+): Promise<string> {
+  return invoke("switch_current_branch", { path, branch });
 }

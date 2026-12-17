@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { WorkspaceSidebar } from "./workspace-sidebar";
-import WorkspaceSidebarInset from "../../components/workspace-sidebar-inset";
+import WorkspaceSidebarInset from "./workspace-sidebar-inset";
 import { RepositoryProps } from "../../lib/repositories";
 
 export default function Workspace({
@@ -21,7 +21,7 @@ export default function Workspace({
         selectedPath={selected?.repoPath}
         onSelect={setSelectedPath}
       />
-      <WorkspaceSidebarInset selected={selected} />
+      <WorkspaceSidebarInset key={selected.repoPath} selected={selected} />
     </div>
   );
 }
