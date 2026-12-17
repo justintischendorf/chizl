@@ -1,12 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import {
-  CircleCheck,
-  CircleExclamationPoint,
-  CircleX,
-  Info,
-  X,
-} from "lucide-react";
-import {
   AnimatePresence,
   motion,
   useReducedMotion,
@@ -14,6 +7,13 @@ import {
 } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import {
+  CircleCheck,
+  CircleExclamationPoint,
+  CircleX,
+  Info,
+  X,
+} from "../icons";
 import { cn } from "../../lib/utils";
 import Button from "./button";
 import CopyButton from "./copy-button";

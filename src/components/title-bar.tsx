@@ -1,5 +1,4 @@
-import { Cog } from "lucide-react";
-
+import { Cog } from "./icons";
 import Button from "./ui/button";
 
 export default function TitleBar() {

@@ -1,6 +1,6 @@
-import { Copy, Check } from "lucide-react";
 import { useEffect, useState, type ComponentProps } from "react";
 
+import { Check, Copy } from "../icons";
 import Button from "./button";
 
 type CopyButtonProps = Omit<ComponentProps<"button">, "value"> & {

@@ -1,6 +1,6 @@
-import { FolderCode, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { ChevronRight, FolderCode, Plus } from "../../components/icons";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";

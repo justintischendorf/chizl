@@ -1,5 +1,9 @@
-import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
-
+import {
+  ArrowDown,
+  ArrowUp,
+  GitBranch,
+  RefreshCw,
+} from "../../components/icons";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
 import { RepositoryProps } from "../../lib/repositories";
 import { Branch } from "../../lib/tauri";

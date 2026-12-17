@@ -1,8 +1,8 @@
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
-import { FolderCode, FolderUp, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { FolderCode, FolderUp, Info } from "../../components/icons";
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import {

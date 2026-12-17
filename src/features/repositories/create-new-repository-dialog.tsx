@@ -1,7 +1,7 @@
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
-import { FolderCode, FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
+import { FolderCode, FolderSearch, Info } from "../../components/icons";
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import { Checkbox } from "../../components/ui/checkbox";

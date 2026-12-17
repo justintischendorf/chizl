@@ -1,7 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
+import { FolderSearch, Info } from "../../components/icons";
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import Input from "../../components/ui/input";

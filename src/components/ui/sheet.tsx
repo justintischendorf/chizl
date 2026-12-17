@@ -1,9 +1,9 @@
 "use client";
 
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
 import * as React from "react";
 
+import { X } from "../icons";
 import { cn } from "../../lib/utils";
 import Button from "./button";
 
@@ -68,7 +68,7 @@ function SheetContent({
                 className="absolute top-3 right-3"
                 size="icon-sm"
               >
-                <XIcon />
+                <X />
                 <span className="sr-only">Close</span>
               </Button>
             }
