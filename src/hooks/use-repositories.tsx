@@ -9,6 +9,7 @@ import {
 
 export default function useRepositories() {
   const [repositories, setRepositories] = useState<RepositoryProps[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -25,6 +26,8 @@ export default function useRepositories() {
             setRepositories(value ?? []);
           },
         );
+      } catch (e) {
+        setError(String(e));
       } finally {
         setIsLoading(false);
       }
@@ -34,5 +37,5 @@ export default function useRepositories() {
     return () => unlisten?.();
   }, []);
 
-  return { repositories, isLoading };
+  return { repositories, error, isLoading };
 }
