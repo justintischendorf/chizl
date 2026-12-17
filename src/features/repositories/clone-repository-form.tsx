@@ -15,13 +15,16 @@ import {
   type RepositoryProps,
 } from "../../lib/repositories";
 import { cloneRepositoryFromRemote } from "../../lib/tauri";
+import { cn } from "../../lib/utils";
 
 type CloneRepositoryFormProps = {
   repositories: RepositoryProps[];
+  classname?: string;
 };
 
 export default function CloneRepositoryForm({
   repositories,
+  classname,
 }: CloneRepositoryFormProps) {
   const [url, setUrl] = useState<string>("");
   const [path, setPath] = useState<string>("");
@@ -81,7 +84,10 @@ export default function CloneRepositoryForm({
         e.preventDefault();
         handleClone();
       }}
-      className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-muted p-5"
+      className={cn(
+        "flex flex-1 flex-col justify-between rounded-xl border border-border bg-muted p-5",
+        classname,
+      )}
     >
       <div>
         <div>

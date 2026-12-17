@@ -5,9 +5,9 @@ import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
 import { RepositoryProps } from "../../lib/repositories";
-import AddExistingRepositoryDialog from "./add-existing-repository-dialog";
-import CloneRepositoryForm from "./clone-repository-form";
-import CreateNewRepositoryDialog from "./create-new-repository-dialog";
+import AddExistingRepositoryDialog from "../repositories/add-existing-repository-dialog";
+import CloneRepositoryForm from "../repositories/clone-repository-form";
+import CreateNewRepositoryDialog from "../repositories/create-new-repository-dialog";
 
 type WelcomeScreenProps = {
   repositories: RepositoryProps[];

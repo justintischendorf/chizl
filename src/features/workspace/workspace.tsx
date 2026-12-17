@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { WorkspaceSidebar } from "../../components/workspace-sidebar";
+import { WorkspaceSidebar } from "./workspace-sidebar";
 import WorkspaceSidebarInset from "../../components/workspace-sidebar-inset";
 import { RepositoryProps } from "../../lib/repositories";
 

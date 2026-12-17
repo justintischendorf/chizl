@@ -1,9 +1,28 @@
-import { ChevronRight, GitBranch, Plus } from "lucide-react";
+import {
+  ChevronRight,
+  CloudDownload,
+  FolderOpen,
+  FolderPlus,
+  GitBranch,
+  Plus,
+} from "lucide-react";
+import { useState } from "react";
 
-import { RepositoryProps } from "../lib/repositories";
-import { cn } from "../lib/utils";
-import Button from "./ui/button";
-import Separator from "./ui/separator";
+import AddExistingRepositoryDialog from "../repositories/add-existing-repository-dialog";
+import CloneRepositoryDialog from "../repositories/clone-repository-dialog";
+import CreateNewRepositoryDialog from "../repositories/create-new-repository-dialog";
+import { RepositoryProps } from "../../lib/repositories";
+import { cn } from "../../lib/utils";
+import Button from "../../components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
+import Separator from "../../components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -13,8 +32,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
-} from "./ui/sidebar";
+} from "../../components/ui/sidebar";
 
 export function WorkspaceSidebar({
   repositories,
@@ -25,21 +43,65 @@ export function WorkspaceSidebar({
   selectedPath?: string;
   onSelect: (repoPath: string) => void;
 }) {
+  const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
+    useState(false);
+  const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
+    useState(false);
+  const [isCloneRepositoryOpen, setIsCloneRepositoryOpen] = useState(false);
+
   return (
     <Sidebar className="top-13 h-[calc(100svh-3.25rem)]">
       <SidebarHeader className="h-12 shrink-0 justify-center">
         <SidebarMenu className="flex flex-row">
           <SidebarMenuItem className="flex w-full items-center justify-between">
             <span className="text-xs text-muted-foreground">Repositories</span>
-            <Button
-              type="button"
-              aria-label="Add repository"
-              title="Add repository"
-              variant={"outline"}
-              size={"icon-sm"}
-            >
-              <Plus className="size-3 text-muted-foreground" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    aria-label="New repository"
+                    title="New repository"
+                    variant="outline"
+                    size={"icon-sm"}
+                  />
+                }
+              >
+                <Plus className="size-3 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>New repository</DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsAddExistingRepositoryOpen(true);
+                    }}
+                  >
+                    <FolderOpen className="size-3" />
+                    <span>Add existing</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsCreateNewRepositoryOpen(true);
+                    }}
+                  >
+                    <FolderPlus className="size-3" />
+                    <span>Create new</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsCloneRepositoryOpen(true);
+                    }}
+                  >
+                    <CloudDownload className="size-3" />
+                    <span>Clone</span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -100,7 +162,21 @@ export function WorkspaceSidebar({
           <ChevronRight className="size-3.5 text-muted-foreground opacity-0 transition-all duration-150 ease-in-out group-hover/commit:translate-x-0.5 group-hover/commit:opacity-100 group-focus-visible/commit:opacity-100" />
         </Button>
       </SidebarFooter>
-      <SidebarRail />
+      <AddExistingRepositoryDialog
+        open={isAddExistingRepositoryOpen}
+        onOpenChange={setIsAddExistingRepositoryOpen}
+        repositories={repositories}
+      />
+      <CreateNewRepositoryDialog
+        open={isCreateNewRepositoryOpen}
+        onOpenChange={setIsCreateNewRepositoryOpen}
+        repositories={repositories}
+      />
+      <CloneRepositoryDialog
+        open={isCloneRepositoryOpen}
+        onOpenChange={setIsCloneRepositoryOpen}
+        repositories={repositories}
+      />
     </Sidebar>
   );
 }
