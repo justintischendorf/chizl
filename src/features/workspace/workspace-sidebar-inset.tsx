@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import NewBranchDialog from "../../components/new-branch-dialog";
 import ToastDialog from "../../components/toast-dialog";
 import Button from "../../components/ui/button";
 import {
@@ -34,6 +35,7 @@ export default function WorkspaceSidebarInset({
 }) {
   const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [errorTitle, setErrorTitle] = useState<string>("");
+  const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
 
   const {
     data: repositoryBranches,
@@ -137,6 +139,10 @@ export default function WorkspaceSidebarInset({
                   title="Create new branch"
                   variant={"default"}
                   size={"sm"}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsNewBranchDialogOpen(true);
+                  }}
                   className="w-full"
                 >
                   Create new branch
@@ -210,6 +216,11 @@ export default function WorkspaceSidebarInset({
           )}
         </div>
       </div>
+      <NewBranchDialog
+        open={isNewBranchDialogOpen}
+        onOpenChange={setIsNewBranchDialogOpen}
+        selectedRepository={selectedRepository}
+      />
       <ToastDialog
         open={errorDetails !== null}
         onOpenChange={(nextOpen) => {

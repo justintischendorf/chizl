@@ -17,6 +17,7 @@ pub fn run() {
             repository::initialize_new_repository,
             branch::get_repository_branches,
             branch::switch_current_branch,
+            branch::create_new_branch,
             branch::get_current_branch,
         ])
         .run(tauri::generate_context!())

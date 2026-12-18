@@ -74,6 +74,20 @@ pub async fn switch_current_branch(path: String, branch: String) -> Result<Strin
 }
 
 #[tauri::command]
+pub async fn create_new_branch(path: String, name: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        git(dir, &["checkout", "-b", &name])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 pub async fn get_current_branch(path: String) -> Result<Option<Branch>, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let dir = Path::new(&path);

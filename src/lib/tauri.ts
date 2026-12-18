@@ -67,6 +67,10 @@ export function switchCurrentBranch(
   return invoke("switch_current_branch", { path, branch });
 }
 
+export function createNewBranch(name: string, path: string): Promise<string> {
+  return invoke("create_new_branch", { name, path });
+}
+
 export function getCurrentBranch(path: string): Promise<Branch | null> {
   return invoke<Branch | null>("get_current_branch", { path });
 }
