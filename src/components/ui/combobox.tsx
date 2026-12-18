@@ -3,7 +3,7 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import * as React from "react";
 
-import { Check, ChevronDown, X } from "../icons";
+import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import Button from "./button";
 import {

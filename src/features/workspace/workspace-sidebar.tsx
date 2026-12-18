@@ -1,13 +1,6 @@
 import { useState } from "react";
 
-import {
-  ChevronRight,
-  CloudDownload,
-  FolderOpen,
-  FolderPlus,
-  GitBranch,
-  Plus,
-} from "../../components/icons";
+import { ChevronRight, CloudDownload, FolderOpen, FolderPlus, GitBranch, Plus } from "lucide-react";
 import AddExistingRepositoryDialog from "../repositories/add-existing-repository-dialog";
 import CloneRepositoryDialog from "../repositories/clone-repository-dialog";
 import CreateNewRepositoryDialog from "../repositories/create-new-repository-dialog";
