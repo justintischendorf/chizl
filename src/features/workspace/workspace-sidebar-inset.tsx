@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { OpenInEditor } from "../../components/icons";
 import NewBranchDialog from "../../components/new-branch-dialog";
 import ToastDialog from "../../components/toast-dialog";
+import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import {
   Combobox,
@@ -27,7 +28,7 @@ import useRepositoryBranches, {
 } from "../../hooks/use-repository-branches";
 import { queryClient } from "../../lib/query-client";
 import { openInEditor, RepositoryProps } from "../../lib/repositories";
-import { switchCurrentBranch } from "../../lib/tauri";
+import { fetchOrigin, switchCurrentBranch } from "../../lib/tauri";
 
 export default function WorkspaceSidebarInset({
   selectedRepository,
@@ -36,6 +37,7 @@ export default function WorkspaceSidebarInset({
 }) {
   const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [errorTitle, setErrorTitle] = useState<string>("");
+  const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
 
   const {
@@ -78,6 +80,18 @@ export default function WorkspaceSidebarInset({
       await openInEditor(selectedRepository.path);
     } catch (e) {
       showError("Could not open in Visual Studio Code", e);
+    }
+  }
+
+  async function handleFetchOrigin() {
+    setIsFetching(true);
+    try {
+      await fetchOrigin(selectedRepository.path);
+      await refreshBranches();
+    } catch (e) {
+      showError("Could not fetch origin", e);
+    } finally {
+      setIsFetching(false);
     }
   }
 
@@ -189,9 +203,20 @@ export default function WorkspaceSidebarInset({
                 title="Fetch"
                 variant={"outline"}
                 size={"sm"}
+                disabled={isFetching}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleFetchOrigin();
+                }}
               >
-                <RefreshCw />
-                <span className="text-xxs">Fetch</span>
+                {isFetching ? (
+                  <BouncingDots className="w-6" />
+                ) : (
+                  <>
+                    <RefreshCw />
+                    <span className="text-xxs">Fetch</span>
+                  </>
+                )}
               </Button>
               <Button
                 type="button"

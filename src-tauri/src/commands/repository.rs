@@ -97,3 +97,16 @@ pub async fn initialize_new_repository(
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn fetch_origin(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = absolute_dir(&path)?;
+        if !dir.is_dir() {
+            return Err("No folder found at this path".into());
+        }
+        git(dir, &["fetch", "origin"])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

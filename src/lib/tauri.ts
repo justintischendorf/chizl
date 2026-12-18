@@ -54,6 +54,10 @@ export function initializeNewRepository(
   });
 }
 
+export function fetchOrigin(path: string): Promise<string> {
+  return invoke<string>("fetch_origin", { path });
+}
+
 // -------------------------------------------------------------------> Branches
 
 export function getRepositoryBranches(path: string): Promise<string[]> {
