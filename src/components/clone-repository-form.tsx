@@ -2,6 +2,8 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
+import { repositoriesQueryKey } from "../hooks/use-repositories";
+import { queryClient } from "../lib/query-client";
 import {
   addRepository,
   getBaseName,
@@ -58,6 +60,7 @@ export default function CloneRepositoryForm({
     try {
       const clonedPath = await cloneRepositoryFromRemote(url, targetPath);
       await addRepository({ path: clonedPath, name });
+      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
       setUrl("");
       setPath("");
     } catch (e) {

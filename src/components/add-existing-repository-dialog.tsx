@@ -3,6 +3,8 @@ import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import { FolderCode, FolderUp, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { repositoriesQueryKey } from "../hooks/use-repositories";
+import { queryClient } from "../lib/query-client";
 import {
   addRepository,
   getBaseName,
@@ -63,6 +65,7 @@ export default function AddExistingRepositoryDialog({
     try {
       const addedPath = await addExistingRepository(path);
       await addRepository({ path: addedPath, name: getBaseName(addedPath) });
+      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
       handleOpenChange(false);
     } catch (e) {
       showError(String(e));

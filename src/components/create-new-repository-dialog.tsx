@@ -2,6 +2,8 @@ import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import { FolderCode, FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
+import { repositoriesQueryKey } from "../hooks/use-repositories";
+import { queryClient } from "../lib/query-client";
 import {
   addRepository,
   normalizePath,
@@ -130,6 +132,7 @@ export default function CreateNewRepositoryDialog({
         isWithReadme,
       );
       await addRepository({ path: createdPath, name });
+      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
       handleOpenChange(false);
     } catch (e) {
       showError(String(e));
