@@ -42,7 +42,7 @@ export default function AddExistingRepositoryDialog({
   const [addingError, setAddingError] = useState<null | string>(null);
   const [errorKey, setErrorKey] = useState<number>(0);
   const [path, setPath] = useState<string>("");
-  const repoName = getBaseName(path);
+  const name = getBaseName(path);
 
   function showError(message: string) {
     setAddingError(message);
@@ -51,7 +51,7 @@ export default function AddExistingRepositoryDialog({
 
   async function handleAdd() {
     const isAlreadyAdded = repositories.some(
-      (repo) => normalizePath(repo.repoPath) === normalizePath(path),
+      (repo) => normalizePath(repo.path) === normalizePath(path),
     );
     if (isAlreadyAdded) {
       showError("Repository already exists");
@@ -61,8 +61,8 @@ export default function AddExistingRepositoryDialog({
     setIsAdding(true);
     setAddingError(null);
     try {
-      const repoPath = await addExistingRepository(path);
-      await addRepository({ repoPath, repoName: getBaseName(repoPath) });
+      const addedPath = await addExistingRepository(path);
+      await addRepository({ path: addedPath, name: getBaseName(addedPath) });
       handleOpenChange(false);
     } catch (e) {
       showError(String(e));
@@ -162,7 +162,7 @@ export default function AddExistingRepositoryDialog({
               <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
               <span className="text-xs text-muted-foreground">
                 Your repository name will be{" "}
-                <span className="text-foreground">{repoName}</span>.
+                <span className="text-foreground">{name}</span>.
               </span>
             </div>
           )}

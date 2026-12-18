@@ -41,7 +41,7 @@ export function WorkspaceSidebar({
 }: {
   repositories: RepositoryProps[];
   selectedPath?: string;
-  onSelect: (repoPath: string) => void;
+  onSelect: (path: string) => void;
 }) {
   const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
     useState(false);
@@ -108,21 +108,21 @@ export function WorkspaceSidebar({
       <SidebarContent>
         <SidebarMenu>
           {repositories.map((repo) => (
-            <SidebarMenuItem key={repo.repoPath}>
+            <SidebarMenuItem key={repo.path}>
               <SidebarMenuButton
-                onClick={() => onSelect(repo.repoPath)}
+                onClick={() => onSelect(repo.path)}
                 className={cn(
                   "bg-muted py-8 pr-4 transition-colors hover:bg-muted-subdued",
-                  repo.repoPath === selectedPath && "bg-muted-subdued",
+                  repo.path === selectedPath && "bg-muted-subdued",
                 )}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary p-1 text-xxs text-foreground">
-                    {repo.repoName.slice(0, 2).toUpperCase()}
+                    {repo.name.slice(0, 2).toUpperCase()}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="truncate text-xs text-foreground">
-                      {repo.repoName}
+                      {repo.name}
                     </span>
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />

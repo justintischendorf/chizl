@@ -23,7 +23,7 @@ export default function WorkspaceSidebarInset({
   selected: RepositoryProps;
 }) {
   const { branches, current, isLoading, isSwitching, error, switchBranch } =
-    useRepositoryBranches(selected.repoPath);
+    useRepositoryBranches(selected.path);
 
   const branchList = [
     ...new Set(branches.map((b) => b.name.replace(/^origin\//, ""))),
@@ -39,7 +39,7 @@ export default function WorkspaceSidebarInset({
         <div className="flex items-center gap-1">
           <SidebarTrigger className="text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <span className="text-xs">{selected.repoName}</span>
+            <span className="text-xs">{selected.name}</span>
             <span className="text-xs text-muted-foreground/50">/</span>
           </div>
           {isLoading ? (

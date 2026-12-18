@@ -71,7 +71,7 @@ export default function CreateNewRepositoryDialog({
   repositories,
 }: CreateNewRepositoryProps) {
   const [path, setPath] = useState<string>("");
-  const [repoName, setName] = useState<string>("");
+  const [name, setName] = useState<string>("");
   const [gitIgnoreOption, setGitIgnoreOption] =
     useState<GitIgnoreOption>("none");
   const [licenseOption, setLicenseOption] = useState<LicenseOption>("none");
@@ -112,8 +112,7 @@ export default function CreateNewRepositoryDialog({
 
   async function handleCreate() {
     const isAlreadyAdded = repositories.some(
-      (repo) =>
-        normalizePath(repo.repoPath) === normalizePath(`${path}/${repoName}`),
+      (repo) => normalizePath(repo.path) === normalizePath(`${path}/${name}`),
     );
     if (isAlreadyAdded) {
       showError("Repository already exists");
@@ -123,14 +122,14 @@ export default function CreateNewRepositoryDialog({
     setIsCreating(true);
     setIsCreatingError(null);
     try {
-      const repoPath = await initializeNewRepository(
+      const createdPath = await initializeNewRepository(
         path,
-        repoName,
+        name,
         gitIgnoreOption,
         licenseOption,
         isWithReadme,
       );
-      await addRepository({ repoPath, repoName });
+      await addRepository({ path: createdPath, name });
       handleOpenChange(false);
     } catch (e) {
       showError(String(e));
@@ -161,7 +160,7 @@ export default function CreateNewRepositoryDialog({
             <Input
               required
               id="repository-name"
-              value={repoName}
+              value={name}
               onChange={(e) => {
                 setName(e.target.value);
               }}
@@ -202,8 +201,8 @@ export default function CreateNewRepositoryDialog({
                 >
                   Will be created at{" "}
                   <span className="text-foreground">
-                    {repoName
-                      ? `${normalizePath(path)}/${repoName}`
+                    {name
+                      ? `${normalizePath(path)}/${name}`
                       : normalizePath(path)}
                   </span>
                   .
@@ -301,7 +300,7 @@ export default function CreateNewRepositoryDialog({
               type="button"
               aria-label="Create repository"
               title="Create repository"
-              disabled={isCreating || path === "" || repoName === ""}
+              disabled={isCreating || path === "" || name === ""}
               aria-busy={isCreating}
               onClick={handleCreate}
               className={

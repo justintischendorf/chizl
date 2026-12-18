@@ -31,8 +31,8 @@ export default function CloneRepositoryForm({
   const [isCloning, setIsCloning] = useState<boolean>(false);
   const [isCloningError, setIsCloningError] = useState<null | string>(null);
   const [errorKey, setErrorKey] = useState<number>(0);
-  const repoName = getBaseName(url.trim()).replace(/\.git$/, "");
-  const targetPath = `${normalizePath(path)}/${repoName}`;
+  const name = getBaseName(url.trim()).replace(/\.git$/, "");
+  const targetPath = `${normalizePath(path)}/${name}`;
 
   function showError(message: string) {
     setIsCloningError(message);
@@ -40,13 +40,13 @@ export default function CloneRepositoryForm({
   }
 
   async function handleClone() {
-    if (repoName === "") {
+    if (name === "") {
       showError("Could not read a repository name from this URL");
       return;
     }
 
     const isAlreadyAdded = repositories.some(
-      (repo) => normalizePath(repo.repoPath) === targetPath,
+      (repo) => normalizePath(repo.path) === targetPath,
     );
     if (isAlreadyAdded) {
       showError("Repository already exists");
@@ -56,8 +56,8 @@ export default function CloneRepositoryForm({
     setIsCloning(true);
     setIsCloningError(null);
     try {
-      const repoPath = await cloneRepositoryFromRemote(url, targetPath);
-      await addRepository({ repoPath, repoName });
+      const clonedPath = await cloneRepositoryFromRemote(url, targetPath);
+      await addRepository({ path: clonedPath, name });
       setUrl("");
       setPath("");
     } catch (e) {
@@ -138,7 +138,7 @@ export default function CloneRepositoryForm({
                 id="clone-path-hint"
                 className="min-w-0 text-xs wrap-anywhere text-muted-foreground"
               >
-                {repoName ? (
+                {name ? (
                   <>
                     Will be cloned into{" "}
                     <span className="text-foreground">{targetPath}</span>.
