@@ -1,13 +1,13 @@
-import { FolderCode, ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, FolderCode, Plus } from "lucide-react";
 import { useState } from "react";
 
+import AddExistingRepositoryDialog from "../../components/add-existing-repository-dialog";
+import CloneRepositoryForm from "../../components/clone-repository-form";
+import CreateNewRepositoryDialog from "../../components/create-new-repository-dialog";
 import Button from "../../components/ui/button";
 import Separator from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
 import { RepositoryProps } from "../../lib/repositories";
-import AddExistingRepositoryDialog from "./add-existing-repository-dialog";
-import CloneRepositoryForm from "./clone-repository-form";
-import CreateNewRepositoryDialog from "./create-new-repository-dialog";
 
 type WelcomeScreenProps = {
   repositories: RepositoryProps[];
@@ -20,8 +20,8 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
     useState(false);
 
   return (
-    <main className="flex min-h-[calc(100vh-3.25rem)] items-center justify-center overflow-hidden p-10 lg:p-15">
-      <div className="relative flex flex-row">
+    <main className="flex min-h-[calc(100vh-3.25rem)] w-screen items-center justify-center overflow-hidden p-10 lg:p-15">
+      <div className="relative flex flex-row items-center justify-center">
         <div className="relative flex-2 pr-5">
           <h1 className="flex flex-col text-4xl font-bold">
             <span className="flex items-center gap-3 text-foreground">
@@ -66,11 +66,6 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
-              <CreateNewRepositoryDialog
-                open={isCreateNewRepositoryOpen}
-                onOpenChange={setIsCreateNewRepositoryOpen}
-                repositories={repositories}
-              />
               <Button
                 type="button"
                 aria-label="Open add existing repository dialog"
@@ -97,16 +92,21 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
-              <AddExistingRepositoryDialog
-                open={isAddExistingRepositoryOpen}
-                onOpenChange={setIsAddExistingRepositoryOpen}
-                repositories={repositories}
-              />
             </div>
           </div>
         </div>
         <CloneRepositoryForm repositories={repositories} />
       </div>
+      <CreateNewRepositoryDialog
+        open={isCreateNewRepositoryOpen}
+        onOpenChange={setIsCreateNewRepositoryOpen}
+        repositories={repositories}
+      />
+      <AddExistingRepositoryDialog
+        open={isAddExistingRepositoryOpen}
+        onOpenChange={setIsAddExistingRepositoryOpen}
+        repositories={repositories}
+      />
     </main>
   );
 }

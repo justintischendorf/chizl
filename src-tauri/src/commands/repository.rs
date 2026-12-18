@@ -1,13 +1,20 @@
+use crate::git::git;
+use crate::templates::{GitIgnoreOption, LicenseOption};
 use chrono::Datelike;
 use std::path::Path;
 
-use crate::git::git;
-use crate::templates::{GitIgnoreOption, LicenseOption};
+fn absolute_dir(path: &str) -> Result<&Path, String> {
+    let dir = Path::new(path);
+    if !dir.is_absolute() {
+        return Err(format!("\"{path}\" is not an absolute path"));
+    }
+    Ok(dir)
+}
 
 #[tauri::command]
 pub async fn clone_repository_from_remote(url: String, path: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let dir = Path::new(&path);
+        let dir = absolute_dir(&path)?;
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         git(dir, &["clone", "--", &url, "."])?;
         Ok(path)
@@ -19,7 +26,7 @@ pub async fn clone_repository_from_remote(url: String, path: String) -> Result<S
 #[tauri::command]
 pub async fn add_existing_repository(path: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let dir = Path::new(&path);
+        let dir = absolute_dir(&path)?;
         if !dir.is_dir() {
             return Err("No folder found at this path".into());
         }
@@ -37,7 +44,7 @@ pub async fn initialize_new_repository(
     with_readme: bool,
 ) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let dir = Path::new(&path);
+        let dir = absolute_dir(&path)?;
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         git(dir, &["init"])?;
         let gitignore = match gitignore {
@@ -86,6 +93,19 @@ pub async fn initialize_new_repository(
         git(dir, &["add", "-A"])?;
         git(dir, &["commit", "--allow-empty", "-m", "Initial commit"])?;
         Ok(path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn fetch_origin(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = absolute_dir(&path)?;
+        if !dir.is_dir() {
+            return Err("No folder found at this path".into());
+        }
+        git(dir, &["fetch", "origin"])
     })
     .await
     .map_err(|e| e.to_string())?

@@ -12,10 +12,12 @@ export default function TitleBar() {
         Chizl
       </span>
       <Button
+        type="button"
+        aria-label="Settings"
+        title="Settings"
         size="icon-lg"
         variant="ghost"
         className="text-muted-foreground"
-        aria-label="Settings"
       >
         <Cog className="size-5" />
       </Button>

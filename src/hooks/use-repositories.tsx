@@ -1,38 +1,16 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import {
-  getRepositories,
-  getStore,
-  REPOSITORIES_KEY,
-  RepositoryProps,
-} from "../lib/repositories";
+import { getRepositories } from "../lib/repositories";
 
-export default function useRepositories() {
-  const [repositories, setRepositories] = useState<RepositoryProps[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+export const repositoriesQueryKey = ["repositories"];
 
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
+export const repositoriesQueryFn = async () => {
+  return await getRepositories();
+};
 
-    async function loadRepositories() {
-      try {
-        const store = await getStore();
-        setRepositories(await getRepositories());
-
-        unlisten = await store.onKeyChange<RepositoryProps[]>(
-          REPOSITORIES_KEY,
-          (value) => {
-            setRepositories(value ?? []);
-          },
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    void loadRepositories();
-
-    return () => unlisten?.();
-  }, []);
-
-  return { repositories, isLoading };
+export function useRepositories() {
+  return useQuery({
+    queryKey: repositoriesQueryKey,
+    queryFn: repositoriesQueryFn,
+  });
 }

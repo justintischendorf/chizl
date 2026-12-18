@@ -8,6 +8,10 @@
     "core:window:allow-start-dragging",
     "core:window:allow-show",
     "opener:default",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [{ "path": "**", "app": "Visual Studio Code" }]
+    },
     "dialog:default",
     "store:default"
   ]
