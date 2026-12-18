@@ -86,6 +86,9 @@ export default function CreateNewRepositoryDialog({
   const [licenseOption, setLicenseOption] = useState<LicenseOption>("none");
   const [isWithReadme, setIsWithReadme] = useState<boolean>(false);
   const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
   const errorTitle = "Failed to create new repository";
 
   function handleOpenChange(nextOpen: boolean) {
@@ -158,6 +161,7 @@ export default function CreateNewRepositoryDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-120 lg:max-w-140">
+        <div ref={setPopupContainer} className="absolute" />
         <DialogHeader className="flex flex-row gap-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
             <FolderCode className="size-5 shrink-0 text-primary-emphasis" />
@@ -267,7 +271,7 @@ export default function CreateNewRepositoryDialog({
                     className="w-full"
                     placeholder="None"
                   />
-                  <ComboboxContent>
+                  <ComboboxContent container={popupContainer}>
                     <ComboboxEmpty>No template found.</ComboboxEmpty>
                     <ComboboxList>
                       {(option: Option<GitIgnoreOption>) => (
@@ -296,7 +300,7 @@ export default function CreateNewRepositoryDialog({
                     className="w-full"
                     placeholder="None"
                   />
-                  <ComboboxContent>
+                  <ComboboxContent container={popupContainer}>
                     <ComboboxEmpty>No license found.</ComboboxEmpty>
                     <ComboboxList>
                       {(option: Option<LicenseOption>) => (
