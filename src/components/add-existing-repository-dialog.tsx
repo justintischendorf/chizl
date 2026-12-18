@@ -13,7 +13,7 @@ import {
 } from "../lib/repositories";
 import { addExistingRepository } from "../lib/tauri";
 import { cn } from "../lib/utils";
-import { BouncingDots } from "./ui/bouncing-dots";
+import ToastDialog from "./toast-dialog";
 import Button from "./ui/button";
 import {
   Dialog,
@@ -26,7 +26,7 @@ import Input from "./ui/input";
 import { Label } from "./ui/label";
 import Separator from "./ui/separator";
 import { TextShimmerWave } from "./ui/text-shimmer-wave";
-import Toast from "./ui/toast";
+import { toast } from "./ui/toast";
 
 type AddExistingRepositoryProps = {
   open: boolean;
@@ -39,39 +39,20 @@ export default function AddExistingRepositoryDialog({
   onOpenChange,
   repositories,
 }: AddExistingRepositoryProps) {
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isAdding, setIsAdding] = useState<boolean>(false);
-  const [addingError, setAddingError] = useState<null | string>(null);
-  const [errorKey, setErrorKey] = useState<number>(0);
   const [path, setPath] = useState<string>("");
   const name = getBaseName(path);
+  const errorTitle = "Failed to add repository";
 
-  function showError(message: string) {
-    setAddingError(message);
-    setErrorKey((key) => key + 1);
-  }
-
-  async function handleAdd() {
-    const isAlreadyAdded = repositories.some(
-      (repo) => normalizePath(repo.path) === normalizePath(path),
-    );
-    if (isAlreadyAdded) {
-      showError("Repository already exists");
-      return;
-    }
-
-    setIsAdding(true);
-    setAddingError(null);
-    try {
-      const addedPath = await addExistingRepository(path);
-      await addRepository({ path: addedPath, name: getBaseName(addedPath) });
-      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-      handleOpenChange(false);
-    } catch (e) {
-      showError(String(e));
-    } finally {
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      setPath("");
+      setIsDragging(false);
       setIsAdding(false);
     }
+    onOpenChange(nextOpen);
   }
 
   async function handleFilePick() {
@@ -85,12 +66,42 @@ export default function AddExistingRepositoryDialog({
     }
   }
 
-  function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) {
-      setPath("");
-      setIsDragging(false);
+  async function handleAdd() {
+    const isAlreadyAdded = repositories.some(
+      (repo) => normalizePath(repo.path) === normalizePath(path),
+    );
+
+    if (isAlreadyAdded) {
+      handleOpenChange(false);
+      toast.add({
+        type: "error",
+        title: "Repository already exists",
+      });
+      return;
     }
-    onOpenChange(nextOpen);
+
+    try {
+      setIsAdding(true);
+      const addedPath = await addExistingRepository(path);
+      await addRepository({ path: addedPath, name: getBaseName(addedPath) });
+      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
+      handleOpenChange(false);
+    } catch (e) {
+      handleOpenChange(false);
+      const id = toast.add({
+        type: "error",
+        title: errorTitle,
+        actionProps: {
+          children: "Details",
+          onClick() {
+            setErrorDetails(String(e));
+            toast.close(id);
+          },
+        },
+      });
+    } finally {
+      setIsAdding(false);
+    }
   }
 
   useEffect(() => {
@@ -113,105 +124,105 @@ export default function AddExistingRepositoryDialog({
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-120 lg:max-w-140">
-        <DialogHeader className="flex flex-row gap-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
-            <FolderCode className="size-5 shrink-0 text-primary-emphasis" />
-          </span>
-          <div className="flex flex-col gap-1">
-            <DialogTitle>Add an existing repository</DialogTitle>
-            <DialogDescription>
-              Pick a folder that already uses Git. Nothing in it gets changed.
-            </DialogDescription>
+    <>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent className="sm:max-w-120 lg:max-w-140">
+          <DialogHeader className="flex flex-row gap-5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
+              <FolderCode className="size-5 shrink-0 text-primary-emphasis" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <DialogTitle>Add an existing repository</DialogTitle>
+              <DialogDescription>
+                Pick a folder that already uses Git. Nothing in it gets changed.
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          <Separator />
+          <div
+            className={cn(
+              "flex h-20 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted text-xs",
+              isDragging && "border-primary bg-primary-subdued/20",
+            )}
+          >
+            <FolderUp className="size-5 text-muted-foreground" />
+            <p>
+              Drop a folder here or{" "}
+              <Button
+                type="button"
+                aria-label="Choose repository"
+                title="Choose repository"
+                variant={"link"}
+                onClick={handleFilePick}
+                className="h-auto p-0 align-baseline text-xs text-primary-emphasis"
+              >
+                choose one
+              </Button>
+            </p>
           </div>
-        </DialogHeader>
-        <Separator />
-        <div
-          className={cn(
-            "flex h-20 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted/20 text-xs",
-            isDragging && "border-primary bg-primary-subdued/20",
-          )}
-        >
-          <FolderUp className="size-5 text-muted-foreground" />
-          <p>
-            Drop a folder here or{" "}
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="repository-path">Add from</Label>
+            <Input
+              required
+              id="new-repository-path"
+              value={path}
+              onChange={(e) => {
+                setPath(e.target.value);
+              }}
+              placeholder="/path/to/repository"
+              aria-describedby="new-repository-path-hint"
+            />
+            {path !== "" && (
+              <div className="flex items-start gap-1 contain-inline-size">
+                <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
+                <span className="text-xs text-muted-foreground">
+                  Your repository name will be{" "}
+                  <span className="text-foreground">{name}</span>.
+                </span>
+              </div>
+            )}
+          </div>
+          <Separator />
+          <div className="flex w-full justify-end gap-2">
             <Button
               type="button"
-              aria-label="Choose repository"
-              title="Choose repository"
-              variant={"link"}
-              onClick={handleFilePick}
-              className="h-auto p-0 align-baseline text-xs text-primary-emphasis"
+              aria-label="Cancel"
+              title="Cancel"
+              variant={"outline"}
+              onClick={() => handleOpenChange(false)}
             >
-              choose one
+              Cancel
             </Button>
-          </p>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="repository-path">Add from</Label>
-          <Input
-            required
-            id="new-repository-path"
-            value={path}
-            onChange={(e) => {
-              setPath(e.target.value);
-            }}
-            placeholder="/path/to/repository"
-            aria-describedby="new-repository-path-hint"
-          />
-          {path !== "" && (
-            <div className="flex items-start gap-1 contain-inline-size">
-              <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">
-                Your repository name will be{" "}
-                <span className="text-foreground">{name}</span>.
-              </span>
-            </div>
-          )}
-        </div>
-        <Separator />
-        <div className="flex w-full justify-end gap-2">
-          <Button
-            type="button"
-            aria-label="Cancel"
-            title="Cancel"
-            variant={"outline"}
-            onClick={() => handleOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            aria-label="Add repository"
-            title="Add repository"
-            disabled={isAdding || path === ""}
-            aria-busy={isAdding}
-            onClick={handleAdd}
-            className={isAdding ? "disabled:opacity-100" : "text-foreground"}
-          >
-            {isAdding ? (
-              <>
-                <TextShimmerWave className="text-foreground" duration={1.4}>
-                  Adding
-                </TextShimmerWave>
-                <BouncingDots className="w-6" />
-              </>
-            ) : (
-              "Add repository"
-            )}
-          </Button>
-        </div>
-      </DialogContent>
-      {addingError !== null && (
-        <Toast
-          key={errorKey}
-          variant={"error"}
-          title="Adding repository failed"
-        >
-          {addingError}
-        </Toast>
-      )}
-    </Dialog>
+            <Button
+              type="button"
+              aria-label="Add repository"
+              title="Add repository"
+              disabled={isAdding || path === ""}
+              aria-busy={isAdding}
+              onClick={handleAdd}
+              className={isAdding ? "disabled:opacity-100" : "text-foreground"}
+            >
+              {isAdding ? (
+                <>
+                  <TextShimmerWave className="text-foreground" duration={1.4}>
+                    Adding
+                  </TextShimmerWave>
+                </>
+              ) : (
+                "Add repository"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <ToastDialog
+        open={errorDetails !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setErrorDetails(null);
+        }}
+        details={errorDetails ?? ""}
+        title={errorTitle}
+      />
+    </>
   );
 }

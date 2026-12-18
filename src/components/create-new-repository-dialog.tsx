@@ -14,7 +14,7 @@ import {
   initializeNewRepository,
   LicenseOption,
 } from "../lib/tauri";
-import { BouncingDots } from "./ui/bouncing-dots";
+import ToastDialog from "./toast-dialog";
 import Button from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import {
@@ -36,7 +36,7 @@ import Input from "./ui/input";
 import { Label } from "./ui/label";
 import Separator from "./ui/separator";
 import { TextShimmerWave } from "./ui/text-shimmer-wave";
-import Toast from "./ui/toast";
+import { toast } from "./ui/toast";
 
 type Option<T> = { value: T; label: string };
 
@@ -72,6 +72,7 @@ export default function CreateNewRepositoryDialog({
   onOpenChange,
   repositories,
 }: CreateNewRepositoryProps) {
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [path, setPath] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [gitIgnoreOption, setGitIgnoreOption] =
@@ -79,16 +80,7 @@ export default function CreateNewRepositoryDialog({
   const [licenseOption, setLicenseOption] = useState<LicenseOption>("none");
   const [isWithReadme, setIsWithReadme] = useState<boolean>(false);
   const [isCreating, setIsCreating] = useState<boolean>(false);
-  const [isCreatingError, setIsCreatingError] = useState<null | string>(null);
-  const [errorKey, setErrorKey] = useState<number>(0);
-  const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
-    null,
-  );
-
-  function showError(message: string) {
-    setIsCreatingError(message);
-    setErrorKey((key) => key + 1);
-  }
+  const errorTitle = "Failed to create new repository";
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
@@ -97,6 +89,7 @@ export default function CreateNewRepositoryDialog({
       setGitIgnoreOption("none");
       setLicenseOption("none");
       setIsWithReadme(false);
+      setIsCreating(false);
     }
     onOpenChange(nextOpen);
   }
@@ -116,14 +109,18 @@ export default function CreateNewRepositoryDialog({
     const isAlreadyAdded = repositories.some(
       (repo) => normalizePath(repo.path) === normalizePath(`${path}/${name}`),
     );
+
     if (isAlreadyAdded) {
-      showError("Repository already exists");
+      handleOpenChange(false);
+      toast.add({
+        type: "error",
+        title: "Repository already exists",
+      });
       return;
     }
 
-    setIsCreating(true);
-    setIsCreatingError(null);
     try {
+      setIsCreating(true);
       const createdPath = await initializeNewRepository(
         path,
         name,
@@ -135,7 +132,18 @@ export default function CreateNewRepositoryDialog({
       await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
       handleOpenChange(false);
     } catch (e) {
-      showError(String(e));
+      handleOpenChange(false);
+      const id = toast.add({
+        type: "error",
+        title: errorTitle,
+        actionProps: {
+          children: "Details",
+          onClick() {
+            setErrorDetails(String(e));
+            toast.close(id);
+          },
+        },
+      });
     } finally {
       setIsCreating(false);
     }
@@ -245,7 +253,7 @@ export default function CreateNewRepositoryDialog({
                     className="w-full"
                     placeholder="None"
                   />
-                  <ComboboxContent container={popupContainer}>
+                  <ComboboxContent>
                     <ComboboxEmpty>No template found.</ComboboxEmpty>
                     <ComboboxList>
                       {(option: Option<GitIgnoreOption>) => (
@@ -274,7 +282,7 @@ export default function CreateNewRepositoryDialog({
                     className="w-full"
                     placeholder="None"
                   />
-                  <ComboboxContent container={popupContainer}>
+                  <ComboboxContent>
                     <ComboboxEmpty>No license found.</ComboboxEmpty>
                     <ComboboxList>
                       {(option: Option<LicenseOption>) => (
@@ -315,7 +323,6 @@ export default function CreateNewRepositoryDialog({
                   <TextShimmerWave className="text-foreground" duration={1.4}>
                     Creating
                   </TextShimmerWave>
-                  <BouncingDots className="w-6" />
                 </>
               ) : (
                 "Create repository"
@@ -323,17 +330,15 @@ export default function CreateNewRepositoryDialog({
             </Button>
           </div>
         </div>
-        <div ref={setPopupContainer} className="absolute top-0 left-0" />
       </DialogContent>
-      {isCreatingError !== null && (
-        <Toast
-          key={errorKey}
-          variant={"error"}
-          title="Creating repository failed"
-        >
-          {isCreatingError}
-        </Toast>
-      )}
+      <ToastDialog
+        open={errorDetails !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setErrorDetails(null);
+        }}
+        details={errorDetails ?? ""}
+        title={errorTitle}
+      />
     </Dialog>
   );
 }

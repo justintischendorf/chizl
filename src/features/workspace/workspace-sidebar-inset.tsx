@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
+import { useEffect } from "react";
 
 import Button from "../../components/ui/button";
 import {
@@ -12,7 +13,7 @@ import {
 import { InputGroupAddon } from "../../components/ui/input-group";
 import { SidebarInset, SidebarTrigger } from "../../components/ui/sidebar";
 import { Skeleton } from "../../components/ui/skeleton";
-import Toast from "../../components/ui/toast";
+import { toast } from "../../components/ui/toast";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
 import { RepositoryProps } from "../../lib/repositories";
 import { Branch } from "../../lib/tauri";
@@ -24,6 +25,15 @@ export default function WorkspaceSidebarInset({
 }) {
   const { branches, current, isLoading, isSwitching, error, switchBranch } =
     useRepositoryBranches(selected.path);
+
+  useEffect(() => {
+    if (error === null) return;
+    toast.add({
+      type: "error",
+      title: "Could not switch branch",
+      description: error,
+    });
+  }, [error]);
 
   const branchList = [
     ...new Set(branches.map((b) => b.name.replace(/^origin\//, ""))),
@@ -142,11 +152,6 @@ export default function WorkspaceSidebarInset({
           )}
         </div>
       </div>
-      {error !== null && (
-        <Toast key={error} variant={"error"} title="Could not switch branch">
-          {error}
-        </Toast>
-      )}
     </SidebarInset>
   );
 }

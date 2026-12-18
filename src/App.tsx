@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import "./App.css";
 import TitleBar from "./components/title-bar";
 import { SidebarProvider } from "./components/ui/sidebar";
-import Toast from "./components/ui/toast";
+import { toast } from "./components/ui/toast";
 import WelcomeScreen from "./features/welcome/welcome-screen";
 import Workspace from "./features/workspace/workspace";
 import { useRepositories } from "./hooks/use-repositories";
@@ -20,6 +20,15 @@ function App() {
     if (!isRepositoriesLoading) void getCurrentWindow().show();
   }, [isRepositoriesLoading]);
 
+  useEffect(() => {
+    if (!repositoriesError) return;
+    toast.add({
+      type: "error",
+      title: "Could not load repositories",
+      description: repositoriesError.message,
+    });
+  }, [repositoriesError]);
+
   return (
     <>
       <TitleBar />
@@ -30,11 +39,6 @@ function App() {
           <Workspace repositories={repositoriesData} />
         )}
       </SidebarProvider>
-      {repositoriesError !== null && (
-        <Toast variant={"error"} title="Store could not load Repositories">
-          {repositoriesError.message}
-        </Toast>
-      )}
     </>
   );
 }
