@@ -1,8 +1,8 @@
 import { useState } from "react";
 
+import { RepositoryProps } from "../../lib/repositories";
 import { WorkspaceSidebar } from "./workspace-sidebar";
 import WorkspaceSidebarInset from "./workspace-sidebar-inset";
-import { RepositoryProps } from "../../lib/repositories";
 
 export default function Workspace({
   repositories,

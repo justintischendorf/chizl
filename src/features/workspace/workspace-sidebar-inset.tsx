@@ -1,7 +1,5 @@
 import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
-import useRepositoryBranches from "../../hooks/use-repository-branches";
-import { RepositoryProps } from "../../lib/repositories";
-import { Branch } from "../../lib/tauri";
+
 import Button from "../../components/ui/button";
 import {
   Combobox,
@@ -15,6 +13,9 @@ import { InputGroupAddon } from "../../components/ui/input-group";
 import { SidebarInset, SidebarTrigger } from "../../components/ui/sidebar";
 import { Skeleton } from "../../components/ui/skeleton";
 import Toast from "../../components/ui/toast";
+import useRepositoryBranches from "../../hooks/use-repository-branches";
+import { RepositoryProps } from "../../lib/repositories";
+import { Branch } from "../../lib/tauri";
 
 export default function WorkspaceSidebarInset({
   selected,

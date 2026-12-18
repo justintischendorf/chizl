@@ -1,9 +1,9 @@
 "use client";
 
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
 import * as React from "react";
 
-import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import Button from "./button";
 

@@ -1,10 +1,20 @@
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
+import { FolderCode, FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
-import { FolderCode, FolderSearch, Info } from "lucide-react";
-import { BouncingDots } from "../../components/ui/bouncing-dots";
-import Button from "../../components/ui/button";
-import { Checkbox } from "../../components/ui/checkbox";
+import {
+  addRepository,
+  normalizePath,
+  type RepositoryProps,
+} from "../lib/repositories";
+import {
+  GitIgnoreOption,
+  initializeNewRepository,
+  LicenseOption,
+} from "../lib/tauri";
+import { BouncingDots } from "./ui/bouncing-dots";
+import Button from "./ui/button";
+import { Checkbox } from "./ui/checkbox";
 import {
   Combobox,
   ComboboxContent,
@@ -12,29 +22,19 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from "../../components/ui/combobox";
+} from "./ui/combobox";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../../components/ui/dialog";
-import Input from "../../components/ui/input";
-import { Label } from "../../components/ui/label";
-import Separator from "../../components/ui/separator";
-import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
-import Toast from "../../components/ui/toast";
-import {
-  addRepository,
-  normalizePath,
-  type RepositoryProps,
-} from "../../lib/repositories";
-import {
-  GitIgnoreOption,
-  initializeNewRepository,
-  LicenseOption,
-} from "../../lib/tauri";
+} from "./ui/dialog";
+import Input from "./ui/input";
+import { Label } from "./ui/label";
+import Separator from "./ui/separator";
+import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import Toast from "./ui/toast";
 
 type Option<T> = { value: T; label: string };
 

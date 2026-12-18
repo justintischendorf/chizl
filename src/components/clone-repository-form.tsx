@@ -1,21 +1,21 @@
 import { open } from "@tauri-apps/plugin-dialog";
+import { FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
-import { FolderSearch, Info } from "lucide-react";
-import { BouncingDots } from "../../components/ui/bouncing-dots";
-import Button from "../../components/ui/button";
-import Input from "../../components/ui/input";
-import { Label } from "../../components/ui/label";
-import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
-import Toast from "../../components/ui/toast";
 import {
   addRepository,
   getBaseName,
   normalizePath,
   type RepositoryProps,
-} from "../../lib/repositories";
-import { cloneRepositoryFromRemote } from "../../lib/tauri";
-import { cn } from "../../lib/utils";
+} from "../lib/repositories";
+import { cloneRepositoryFromRemote } from "../lib/tauri";
+import { cn } from "../lib/utils";
+import { BouncingDots } from "./ui/bouncing-dots";
+import Button from "./ui/button";
+import Input from "./ui/input";
+import { Label } from "./ui/label";
+import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import Toast from "./ui/toast";
 
 type CloneRepositoryFormProps = {
   repositories: RepositoryProps[];

@@ -1,6 +1,6 @@
-import { Dialog, DialogContent } from "../../components/ui/dialog";
-import { RepositoryProps } from "../../lib/repositories";
+import { RepositoryProps } from "../lib/repositories";
 import CloneRepositoryForm from "./clone-repository-form";
+import { Dialog, DialogContent } from "./ui/dialog";
 
 type CloneRepositoryProps = {
   open: boolean;

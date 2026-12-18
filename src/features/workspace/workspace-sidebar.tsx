@@ -1,11 +1,16 @@
+import {
+  ChevronRight,
+  CloudDownload,
+  FolderOpen,
+  FolderPlus,
+  GitBranch,
+  Plus,
+} from "lucide-react";
 import { useState } from "react";
 
-import { ChevronRight, CloudDownload, FolderOpen, FolderPlus, GitBranch, Plus } from "lucide-react";
-import AddExistingRepositoryDialog from "../repositories/add-existing-repository-dialog";
-import CloneRepositoryDialog from "../repositories/clone-repository-dialog";
-import CreateNewRepositoryDialog from "../repositories/create-new-repository-dialog";
-import { RepositoryProps } from "../../lib/repositories";
-import { cn } from "../../lib/utils";
+import AddExistingRepositoryDialog from "../../components/add-existing-repository-dialog";
+import CloneRepositoryDialog from "../../components/clone-repository-dialog";
+import CreateNewRepositoryDialog from "../../components/create-new-repository-dialog";
 import Button from "../../components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +31,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "../../components/ui/sidebar";
+import { RepositoryProps } from "../../lib/repositories";
+import { cn } from "../../lib/utils";
 
 export function WorkspaceSidebar({
   repositories,

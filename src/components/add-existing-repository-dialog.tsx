@@ -1,30 +1,30 @@
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
+import { FolderCode, FolderUp, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { FolderCode, FolderUp, Info } from "lucide-react";
-import { BouncingDots } from "../../components/ui/bouncing-dots";
-import Button from "../../components/ui/button";
+import {
+  addRepository,
+  getBaseName,
+  normalizePath,
+  type RepositoryProps,
+} from "../lib/repositories";
+import { addExistingRepository } from "../lib/tauri";
+import { cn } from "../lib/utils";
+import { BouncingDots } from "./ui/bouncing-dots";
+import Button from "./ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../../components/ui/dialog";
-import Input from "../../components/ui/input";
-import { Label } from "../../components/ui/label";
-import Separator from "../../components/ui/separator";
-import { TextShimmerWave } from "../../components/ui/text-shimmer-wave";
-import Toast from "../../components/ui/toast";
-import {
-  addRepository,
-  getBaseName,
-  normalizePath,
-  type RepositoryProps,
-} from "../../lib/repositories";
-import { addExistingRepository } from "../../lib/tauri";
-import { cn } from "../../lib/utils";
+} from "./ui/dialog";
+import Input from "./ui/input";
+import { Label } from "./ui/label";
+import Separator from "./ui/separator";
+import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import Toast from "./ui/toast";
 
 type AddExistingRepositoryProps = {
   open: boolean;

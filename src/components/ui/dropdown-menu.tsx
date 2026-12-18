@@ -1,9 +1,9 @@
 "use client";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 
-import { Check, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
