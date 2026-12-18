@@ -7,27 +7,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Features
 
+- App branding (#5)
+  - Add app icon and branding
+  - Show greeting from rust command
+  - Generate changelog
+  - Format
+- Welcome screen (#8)
+  - Button, input, separator ui
+  - Title bar, welcome screen
+  - Change app icon
+- Clone repository via https (#9)
+  - Add separator + toast ui
+  - Clone repository using https
+  - Format code
+- Clone feedback (#11)
+  - Add loading, toast, copy button ui
+  - Implement clone repository feedback
+  - Drop motion.create in text shimmer wave
 - Add existing repository (#12)
-- Add stars to app icon
+  - Remove tauri version check
+  - Target es2022
+  - Add dialog component and theme tokens
+  - Animate toasts and keep them clickable above dialogs
+  - Add existing repository dialog
+  - Add create repository dialog placeholder
+  - Load repositories once and show window when ready
+  - Update changelog
+  - Format rust code
+  - Add rust format scripts
+- Create new repository (#14)
+  - Change color theme
+  - Change logo
+  - Add label, checkbox and native select components
+  - Store repositories with name and path
+  - Create new repository
+  - Accent colors
+  - Increase window width
+  - Show workspace once repositories exist
+- Replace git2 with git cli (#15)
+- Workspace sidebar (#16)
+  - Add stars to app icon
+  - Add workspace sidebar
+- Workspace header (#17)
+  - Show error when repositories fail to load
+  - Update space background
+  - Add new repository menu to workspace sidebar
+  - List and switch repository branches
+  - Add glass icons
+  - Switch to lucide icons
+  - Move repository dialogs to components
+  - Rename repoPath and repoName to path and name
+  - Load repositories with react query
+  - Replace toast with base ui toast manager
+  - Validate absolute repository paths
+  - Show current branch for each repository
+  - Create new branch
+  - Open repository in visual studio code
+  - Fetch origin
+  - Publish branch
 
-### Changed
+### Dependencies
+
+- Bump typescript from 6.0.3 to 7.0.2 (#4)
+- Bump the minor-and-patch group with 6 updates (#6)
+- Bump the minor-and-patch group with 3 updates (#13)
+
+### CI
+
+- Run ci only on pull requests (#3)
+- Keep tauri js packages and rust crates in sync (#7)
+
+### Miscellaneous
 
 - Init tauri + react app with tailwind, oxlint and oxfmt
 - Git-cliff init, licence, security reports
 - Set up ci, pr workflows, git-cliff and dependabot (#1)
-- Run ci only on pull requests (#3)
-- App branding (#5)
-- Bump typescript from 6.0.3 to 7.0.2 (#4)
-- Bump the minor-and-patch group with 6 updates (#6)
-- Keep tauri js packages and rust crates in sync (#7)
-- Welcome screen (#8)
-- Clone repository via https (#9)
-- Clone feedback (#11)
-- Bump the minor-and-patch group with 3 updates (#13)
-- Create new repository (#14)
-- Replace git2 with git cli (#15)
+  - Add ci, pr description workflows and dependabot
+  - Rename LICENCE to LICENSE and format files
+  - Add aggregate CI job for required status check
 
 [unreleased]: https://github.com/justintischendorf/chizl/compare/v0.1.0..HEAD
 
