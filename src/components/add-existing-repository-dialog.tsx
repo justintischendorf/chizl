@@ -8,6 +8,7 @@ import { queryClient } from "../lib/query-client";
 import {
   addRepository,
   getBaseName,
+  isAbsolutePath,
   normalizePath,
   type RepositoryProps,
 } from "../lib/repositories";
@@ -172,7 +173,12 @@ export default function AddExistingRepositoryDialog({
               placeholder="/path/to/repository"
               aria-describedby="new-repository-path-hint"
             />
-            {path !== "" && (
+            {path !== "" && !isAbsolutePath(path) && (
+              <p className="text-xs text-destructive">
+                Please enter an absolute path, e.g. /Users/you/projects.
+              </p>
+            )}
+            {isAbsolutePath(path) && (
               <div className="flex items-start gap-1 contain-inline-size">
                 <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
                 <span className="text-xs text-muted-foreground">
@@ -197,7 +203,7 @@ export default function AddExistingRepositoryDialog({
               type="button"
               aria-label="Add repository"
               title="Add repository"
-              disabled={isAdding || path === ""}
+              disabled={isAdding || !isAbsolutePath(path)}
               aria-busy={isAdding}
               onClick={handleAdd}
               className={isAdding ? "disabled:opacity-100" : "text-foreground"}

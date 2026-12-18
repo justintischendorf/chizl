@@ -12,6 +12,10 @@ export function normalizePath(path: string): string {
   return path.replace(/\\/g, "/").replace(/\/+$/, "");
 }
 
+export function isAbsolutePath(path: string): boolean {
+  return /^(\/|[a-zA-Z]:[\\/]|\\\\)/.test(path.trim());
+}
+
 export function getBaseName(path: string): string {
   return normalizePath(path).split("/").at(-1) ?? "";
 }

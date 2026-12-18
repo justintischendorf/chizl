@@ -1,11 +1,17 @@
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
-import { FolderCode, FolderSearch, Info } from "lucide-react";
+import {
+  CircleExclamationPoint,
+  FolderCode,
+  FolderSearch,
+  Info,
+} from "lucide-react";
 import { useState } from "react";
 
 import { repositoriesQueryKey } from "../hooks/use-repositories";
 import { queryClient } from "../lib/query-client";
 import {
   addRepository,
+  isAbsolutePath,
   normalizePath,
   type RepositoryProps,
 } from "../lib/repositories";
@@ -203,7 +209,15 @@ export default function CreateNewRepositoryDialog({
                 <FolderSearch />
               </Button>
             </div>
-            {path !== "" && (
+            {path !== "" && !isAbsolutePath(path) && (
+              <div className="flex items-center gap-1">
+                <CircleExclamationPoint className="size-3 text-destructive" />
+                <span className="text-xs text-destructive">
+                  Please enter an absolute path, e.g. /Users/you/projects.
+                </span>
+              </div>
+            )}
+            {isAbsolutePath(path) && (
               <div className="flex items-start gap-1 contain-inline-size">
                 <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
                 <span
@@ -311,7 +325,7 @@ export default function CreateNewRepositoryDialog({
               type="button"
               aria-label="Create repository"
               title="Create repository"
-              disabled={isCreating || path === "" || name === ""}
+              disabled={isCreating || !isAbsolutePath(path) || name === ""}
               aria-busy={isCreating}
               onClick={handleCreate}
               className={

@@ -7,6 +7,7 @@ import { queryClient } from "../lib/query-client";
 import {
   addRepository,
   getBaseName,
+  isAbsolutePath,
   normalizePath,
   type RepositoryProps,
 } from "../lib/repositories";
@@ -154,7 +155,12 @@ export default function CloneRepositoryForm({
               <FolderSearch />
             </Button>
           </div>
-          {path !== "" && (
+          {path !== "" && !isAbsolutePath(path) && (
+            <p className="text-xs text-destructive">
+              Please enter an absolute path, e.g. /Users/you/projects.
+            </p>
+          )}
+          {isAbsolutePath(path) && (
             <div className="flex items-start gap-1 contain-inline-size">
               <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
               <span
@@ -181,7 +187,7 @@ export default function CloneRepositoryForm({
             type="submit"
             aria-label="Clone repository"
             title="Clone repository"
-            disabled={isCloning || url.trim() === "" || path.trim() === ""}
+            disabled={isCloning || url.trim() === "" || !isAbsolutePath(path)}
             aria-busy={isCloning}
             className={isCloning ? "disabled:opacity-100" : "text-foreground"}
           >
