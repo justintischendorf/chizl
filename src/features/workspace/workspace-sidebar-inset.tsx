@@ -28,7 +28,11 @@ import useRepositoryBranches, {
 } from "../../hooks/use-repository-branches";
 import { queryClient } from "../../lib/query-client";
 import { openInEditor, RepositoryProps } from "../../lib/repositories";
-import { fetchOrigin, switchCurrentBranch } from "../../lib/tauri";
+import {
+  fetchOrigin,
+  publishBranch,
+  switchCurrentBranch,
+} from "../../lib/tauri";
 
 export default function WorkspaceSidebarInset({
   selectedRepository,
@@ -38,6 +42,7 @@ export default function WorkspaceSidebarInset({
   const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [errorTitle, setErrorTitle] = useState<string>("");
   const [isFetching, setIsFetching] = useState<boolean>(false);
+  const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
 
   const {
@@ -92,6 +97,20 @@ export default function WorkspaceSidebarInset({
       showError("Could not fetch origin", e);
     } finally {
       setIsFetching(false);
+    }
+  }
+
+  async function handlePublishBranch() {
+    if (!currentBranch) return;
+
+    setIsPublishing(true);
+    try {
+      await publishBranch(selectedRepository.path, currentBranch.name);
+      await refreshBranches();
+    } catch (e) {
+      showError("Could not publish branch", e);
+    } finally {
+      setIsPublishing(false);
     }
   }
 
@@ -240,9 +259,17 @@ export default function WorkspaceSidebarInset({
                   title="Publish"
                   variant={"default"}
                   size={"sm"}
+                  disabled={isPublishing || !currentBranch}
+                  onClick={handlePublishBranch}
                 >
-                  <ArrowUp />
-                  <span className="text-xxs">Publish</span>
+                  {isPublishing ? (
+                    <BouncingDots className="w-6" />
+                  ) : (
+                    <>
+                      <ArrowUp />
+                      <span className="text-xxs">Publish</span>
+                    </>
+                  )}
                 </Button>
               ) : (
                 <Button

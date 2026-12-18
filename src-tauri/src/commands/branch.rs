@@ -123,3 +123,17 @@ pub async fn get_current_branch(path: String) -> Result<Option<Branch>, String> 
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn publish_branch(path: String, branch: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        git(dir, &["push", "-u", "origin", &branch])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

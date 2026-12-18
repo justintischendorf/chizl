@@ -20,6 +20,7 @@ pub fn run() {
             branch::switch_current_branch,
             branch::create_new_branch,
             branch::get_current_branch,
+            branch::publish_branch,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

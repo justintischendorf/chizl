@@ -78,3 +78,7 @@ export function createNewBranch(name: string, path: string): Promise<string> {
 export function getCurrentBranch(path: string): Promise<Branch | null> {
   return invoke<Branch | null>("get_current_branch", { path });
 }
+
+export function publishBranch(path: string, branch: string): Promise<string> {
+  return invoke<string>("publish_branch", { path, branch });
+}
