@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { OpenInEditor } from "../../components/icons";
 import NewBranchDialog from "../../components/new-branch-dialog";
 import ToastDialog from "../../components/toast-dialog";
 import Button from "../../components/ui/button";
@@ -25,7 +26,7 @@ import useRepositoryBranches, {
   repositoryBranchesQueryKey,
 } from "../../hooks/use-repository-branches";
 import { queryClient } from "../../lib/query-client";
-import { RepositoryProps } from "../../lib/repositories";
+import { openInEditor, RepositoryProps } from "../../lib/repositories";
 import { switchCurrentBranch } from "../../lib/tauri";
 
 export default function WorkspaceSidebarInset({
@@ -70,6 +71,14 @@ export default function WorkspaceSidebarInset({
         queryKey: repositoryBranchesQueryKey(selectedRepository.path),
       }),
     ]);
+  }
+
+  async function handleOpenInEditor() {
+    try {
+      await openInEditor(selectedRepository.path);
+    } catch (e) {
+      showError("Could not open in Visual Studio Code", e);
+    }
   }
 
   const { mutate: switchBranch, isPending: isSwitching } = useMutation({
@@ -152,6 +161,20 @@ export default function WorkspaceSidebarInset({
           )}
         </div>
         <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            aria-label="Open in VSCode"
+            title="Open in VSCode"
+            variant={"ghost"}
+            size={"icon-sm"}
+            onClick={(e) => {
+              e.preventDefault();
+              handleOpenInEditor();
+            }}
+            className="text-primary hover:text-primary-emphasis"
+          >
+            <OpenInEditor />
+          </Button>
           {repositoryBranchesLoading ? (
             <>
               <Skeleton className="h-7 w-15" />

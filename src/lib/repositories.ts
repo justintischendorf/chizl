@@ -2,6 +2,7 @@ import { load } from "@tauri-apps/plugin-store";
 
 export const STORE_FILE = "store.json";
 export const REPOSITORIES_KEY = "repositories";
+import { openPath } from "@tauri-apps/plugin-opener";
 
 export type RepositoryProps = {
   path: string;
@@ -43,4 +44,8 @@ export async function addRepository({
     { path: normalized, name },
   ]);
   await store.save();
+}
+
+export async function openInEditor(path: string): Promise<void> {
+  await openPath(path, "Visual Studio Code");
 }
