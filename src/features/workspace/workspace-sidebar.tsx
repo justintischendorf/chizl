@@ -1,3 +1,4 @@
+import { useQueries } from "@tanstack/react-query";
 import {
   ChevronRight,
   CloudDownload,
@@ -31,18 +32,29 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "../../components/ui/sidebar";
+import {
+  currentBranchQueryFn,
+  currentBranchQueryKey,
+} from "../../hooks/use-current-branch";
 import { RepositoryProps } from "../../lib/repositories";
 import { cn } from "../../lib/utils";
 
 export function WorkspaceSidebar({
   repositories,
-  selectedPath,
+  selectedRepository,
   onSelect,
 }: {
   repositories: RepositoryProps[];
-  selectedPath?: string;
+  selectedRepository: RepositoryProps;
   onSelect: (path: string) => void;
 }) {
+  const currentBranches = useQueries({
+    queries: repositories.map((repo) => ({
+      queryKey: currentBranchQueryKey(repo.path),
+      queryFn: () => currentBranchQueryFn(repo.path),
+    })),
+  });
+
   const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
     useState(false);
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
@@ -107,17 +119,17 @@ export function WorkspaceSidebar({
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {repositories.map((repo) => (
+          {repositories.map((repo, index) => (
             <SidebarMenuItem key={repo.path}>
               <SidebarMenuButton
                 onClick={() => onSelect(repo.path)}
                 className={cn(
-                  "bg-muted py-8 pr-4 transition-colors hover:bg-muted-subdued",
-                  repo.path === selectedPath && "bg-muted-subdued",
+                  "bg-background py-8 pr-4 transition-colors hover:bg-muted",
+                  repo.path === selectedRepository.path && "bg-muted",
                 )}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary p-1 text-xxs text-foreground">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
                     {repo.name.slice(0, 2).toUpperCase()}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -127,7 +139,7 @@ export function WorkspaceSidebar({
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />
                       <span className="truncate font-mono text-xxs text-muted-foreground">
-                        feat/workspace-setup-bun-lol-toast
+                        {currentBranches[index]?.data?.name}
                       </span>
                     </div>
                   </div>

@@ -10,17 +10,18 @@ export default function Workspace({
   repositories: RepositoryProps[];
 }) {
   const [selectedPath, setSelectedPath] = useState(repositories[0]?.path);
-  const selected =
+
+  const selectedRepository =
     repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
 
   return (
     <div className="flex h-[calc(100svh-3.25rem)] w-full">
       <WorkspaceSidebar
         repositories={repositories}
-        selectedPath={selected?.path}
+        selectedRepository={selectedRepository}
         onSelect={setSelectedPath}
       />
-      <WorkspaceSidebarInset key={selected.path} selected={selected} />
+      <WorkspaceSidebarInset selectedRepository={selectedRepository} />
     </div>
   );
 }

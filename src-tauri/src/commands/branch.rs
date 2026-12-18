@@ -5,68 +5,106 @@ use std::path::Path;
 #[serde(rename_all = "camelCase")]
 pub struct Branch {
     name: String,
-    is_local: bool,
-    is_current: bool,
+    upstream: Option<String>,
+    ahead: u32,
+    behind: u32,
+}
+
+fn parse_track(track: &str) -> (u32, u32) {
+    let mut ahead = 0;
+    let mut behind = 0;
+    for part in track.split(", ") {
+        if let Some(n) = part.strip_prefix("ahead ") {
+            ahead = n.parse().unwrap_or(0);
+        } else if let Some(n) = part.strip_prefix("behind ") {
+            behind = n.parse().unwrap_or(0);
+        }
+    }
+    (ahead, behind)
 }
 
 #[tauri::command]
-pub async fn get_repository_branches(path: String) -> Result<Vec<Branch>, String> {
+pub async fn get_repository_branches(path: String) -> Result<Vec<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let dir = Path::new(&path);
         if !dir.is_dir() {
             return Err(format!("No repository found under {path}"));
         }
 
-        let out = git(
+        let locals = git(
+            dir,
+            &["for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads"],
+        )?;
+        let remotes = git(
             dir,
             &[
                 "for-each-ref",
-                "--format=%(HEAD)%(refname)",
-                "refs/heads",
+                "--format=%(refname:lstrip=3)",
                 "refs/remotes",
             ],
         )?;
 
-        let mut branches = Vec::new();
-        for line in out.lines() {
-            let (marker, refname) = line.split_at(1);
-            if let Some(name) = refname.strip_prefix("refs/heads/") {
-                branches.push(Branch {
-                    name: name.to_string(),
-                    is_local: true,
-                    is_current: marker == "*",
-                });
-            } else if let Some(name) = refname.strip_prefix("refs/remotes/") {
-                if !name.ends_with("/HEAD") {
-                    branches.push(Branch {
-                        name: name.to_string(),
-                        is_local: false,
-                        is_current: false,
-                    });
-                }
-            }
-        }
+        let mut names: Vec<String> = locals
+            .lines()
+            .chain(remotes.lines())
+            .filter(|name| !name.is_empty() && *name != "HEAD")
+            .map(str::to_string)
+            .collect();
+        names.sort();
+        names.dedup();
 
-        Ok(branches)
+        Ok(names)
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub async fn switch_current_branch(path: String, branch: Branch) -> Result<String, String> {
+pub async fn switch_current_branch(path: String, branch: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let dir = Path::new(&path);
         if !dir.is_dir() {
             return Err(format!("No repository found under {path}"));
         }
 
-        if branch.is_local {
-            git(dir, &["switch", &branch.name])
-        } else {
-            // "origin/develop" -> creates a local "develop" that tracks it.
-            git(dir, &["switch", "--track", &branch.name])
+        git(dir, &["switch", &branch])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_current_branch(path: String) -> Result<Option<Branch>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
         }
+
+        let name = git(dir, &["branch", "--show-current"])?;
+        if name.is_empty() {
+            return Ok(None);
+        }
+
+        let out = git(
+            dir,
+            &[
+                "for-each-ref",
+                "--format=%(upstream:short)\t%(upstream:track,nobracket)",
+                &format!("refs/heads/{name}"),
+            ],
+        )?;
+        let mut fields = out.splitn(2, '\t');
+        let upstream = fields.next().unwrap_or("");
+        let track = fields.next().unwrap_or("");
+        let (ahead, behind) = parse_track(track);
+
+        Ok(Some(Branch {
+            name,
+            upstream: (!upstream.is_empty() && track != "gone").then(|| upstream.to_string()),
+            ahead,
+            behind,
+        }))
     })
     .await
     .map_err(|e| e.to_string())?

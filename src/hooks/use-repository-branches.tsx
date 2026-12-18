@@ -1,51 +1,18 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import {
-  Branch,
-  getRepositoryBranches,
-  switchCurrentBranch,
-} from "../lib/tauri";
+import { getRepositoryBranches } from "../lib/tauri";
+
+export const repositoryBranchesQueryKey = (path: string) => [
+  "repository-branches",
+  path,
+];
+
+export const repositoryBranchesQueryFn = (path: string) =>
+  getRepositoryBranches(path);
 
 export default function useRepositoryBranches(path: string) {
-  const [branches, setBranches] = useState<Branch[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isSwitching, setIsSwitching] = useState<boolean>(false);
-
-  useEffect(() => {
-    async function loadBranches() {
-      setIsLoading(true);
-      setError(null);
-      try {
-        setBranches(await getRepositoryBranches(path));
-      } catch (e) {
-        setBranches([]);
-        setError(String(e));
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    void loadBranches();
-  }, [path]);
-
-  const current = branches.find((b) => b.isCurrent);
-
-  async function switchBranch(branch: Branch) {
-    setIsSwitching(true);
-    setError(null);
-    try {
-      await switchCurrentBranch(path, branch);
-    } catch (e) {
-      setError(String(e));
-    }
-    try {
-      setBranches(await getRepositoryBranches(path));
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setIsSwitching(false);
-    }
-  }
-
-  return { branches, current, error, isLoading, isSwitching, switchBranch };
+  return useQuery({
+    queryKey: repositoryBranchesQueryKey(path),
+    queryFn: () => repositoryBranchesQueryFn(path),
+  });
 }

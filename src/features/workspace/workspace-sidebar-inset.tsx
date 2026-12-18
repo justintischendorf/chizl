@@ -1,6 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
+import ToastDialog from "../../components/toast-dialog";
 import Button from "../../components/ui/button";
 import {
   Combobox,
@@ -9,39 +11,77 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
 } from "../../components/ui/combobox";
-import { InputGroupAddon } from "../../components/ui/input-group";
 import { SidebarInset, SidebarTrigger } from "../../components/ui/sidebar";
 import { Skeleton } from "../../components/ui/skeleton";
 import { toast } from "../../components/ui/toast";
-import useRepositoryBranches from "../../hooks/use-repository-branches";
+import useCurrentBranch, {
+  currentBranchQueryKey,
+} from "../../hooks/use-current-branch";
+import useRepositoryBranches, {
+  repositoryBranchesQueryKey,
+} from "../../hooks/use-repository-branches";
+import { queryClient } from "../../lib/query-client";
 import { RepositoryProps } from "../../lib/repositories";
-import { Branch } from "../../lib/tauri";
+import { switchCurrentBranch } from "../../lib/tauri";
 
 export default function WorkspaceSidebarInset({
-  selected,
+  selectedRepository,
 }: {
-  selected: RepositoryProps;
+  selectedRepository: RepositoryProps;
 }) {
-  const { branches, current, isLoading, isSwitching, error, switchBranch } =
-    useRepositoryBranches(selected.path);
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
+  const [errorTitle, setErrorTitle] = useState<string>("");
+
+  const {
+    data: repositoryBranches,
+    error: repositoryBranchesError,
+    isLoading: repositoryBranchesLoading,
+  } = useRepositoryBranches(selectedRepository.path);
+
+  const { data: currentBranch } = useCurrentBranch(selectedRepository.path);
+
+  function showError(title: string, error: unknown) {
+    const details = error instanceof Error ? error.message : String(error);
+    const id = toast.add({
+      type: "error",
+      title,
+      actionProps: {
+        children: "Details",
+        onClick() {
+          setErrorTitle(title);
+          setErrorDetails(details);
+          toast.close(id);
+        },
+      },
+    });
+  }
+
+  async function refreshBranches() {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: currentBranchQueryKey(selectedRepository.path),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: repositoryBranchesQueryKey(selectedRepository.path),
+      }),
+    ]);
+  }
+
+  const { mutate: switchBranch, isPending: isSwitching } = useMutation({
+    mutationFn: (branch: string) =>
+      switchCurrentBranch(selectedRepository.path, branch),
+    onSuccess: refreshBranches,
+    onError: (e) => showError("Could not switch branch", e),
+  });
 
   useEffect(() => {
-    if (error === null) return;
-    toast.add({
-      type: "error",
-      title: "Could not switch branch",
-      description: error,
-    });
-  }, [error]);
-
-  const branchList = [
-    ...new Set(branches.map((b) => b.name.replace(/^origin\//, ""))),
-  ];
-
-  const getBranchByName = (name: string): Branch | undefined =>
-    branches.find((b) => b.isLocal && b.name === name) ??
-    branches.find((b) => !b.isLocal && b.name === `origin/${name}`);
+    if (repositoryBranchesError) {
+      showError("Could not load branches", repositoryBranchesError);
+    }
+  }, [repositoryBranchesError]);
 
   return (
     <SidebarInset>
@@ -49,29 +89,39 @@ export default function WorkspaceSidebarInset({
         <div className="flex items-center gap-1">
           <SidebarTrigger className="text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <span className="text-xs">{selected.name}</span>
+            <span className="text-xs">{selectedRepository.name}</span>
             <span className="text-xs text-muted-foreground/50">/</span>
           </div>
-          {isLoading ? (
+          {repositoryBranchesLoading ? (
             <Skeleton className="h-7 w-60" />
           ) : (
             <Combobox
-              items={branchList}
-              value={current?.name ?? null}
+              items={repositoryBranches}
+              value={currentBranch?.name}
               onValueChange={(value) => {
-                const target = value ? getBranchByName(value) : undefined;
-                if (target && !target.isCurrent) void switchBranch(target);
+                if (value) switchBranch(value);
               }}
             >
-              <ComboboxInput
-                placeholder="Select a branch"
+              <ComboboxTrigger
                 disabled={isSwitching}
+                render={
+                  <Button
+                    variant={"outline"}
+                    size={"sm"}
+                    className="w-60 justify-start"
+                  />
+                }
               >
-                <InputGroupAddon align="inline-start">
-                  <GitBranch className="text-primary" />
-                </InputGroupAddon>
-              </ComboboxInput>
+                <GitBranch className="text-primary" />
+                <span className="min-w-0 flex-1 truncate text-left">
+                  <ComboboxValue placeholder="Select a branch" />
+                </span>
+              </ComboboxTrigger>
               <ComboboxContent>
+                <ComboboxInput
+                  showTrigger={false}
+                  placeholder="Search branches"
+                />
                 <ComboboxEmpty>No branches found.</ComboboxEmpty>
                 <ComboboxList>
                   {(branch: string) => (
@@ -96,7 +146,7 @@ export default function WorkspaceSidebarInset({
           )}
         </div>
         <div className="flex items-center gap-1">
-          {isLoading ? (
+          {repositoryBranchesLoading ? (
             <>
               <Skeleton className="h-7 w-15" />
               <Skeleton className="h-7 w-15" />
@@ -118,14 +168,18 @@ export default function WorkspaceSidebarInset({
                 type="button"
                 aria-label="Pull"
                 title="Pull"
-                disabled={true}
+                disabled={
+                  !currentBranch?.upstream || currentBranch.behind === 0
+                }
                 variant={"outline"}
                 size={"sm"}
               >
                 <ArrowDown />
-                <span className="text-xxs">Pull</span>
+                <span className="text-xxs">
+                  Pull{currentBranch?.behind ? ` ${currentBranch.behind}` : ""}
+                </span>
               </Button>
-              {current?.isLocal ? (
+              {!currentBranch?.upstream ? (
                 <Button
                   type="button"
                   aria-label="Publish"
@@ -141,17 +195,29 @@ export default function WorkspaceSidebarInset({
                   type="button"
                   aria-label="Push"
                   title="Push"
+                  disabled={currentBranch.ahead === 0}
                   variant={"default"}
                   size={"sm"}
                 >
                   <ArrowUp />
-                  <span className="text-xxs">Push 2</span>
+                  <span className="text-xxs">
+                    Push
+                    {currentBranch.ahead > 0 ? ` ${currentBranch.ahead}` : ""}
+                  </span>
                 </Button>
               )}
             </>
           )}
         </div>
       </div>
+      <ToastDialog
+        open={errorDetails !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setErrorDetails(null);
+        }}
+        details={errorDetails ?? ""}
+        title={errorTitle}
+      />
     </SidebarInset>
   );
 }

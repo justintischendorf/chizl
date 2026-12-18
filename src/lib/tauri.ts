@@ -21,8 +21,9 @@ export type LicenseOption = "none" | "mit" | "gpl" | "apache";
 
 export type Branch = {
   name: string;
-  isLocal: boolean;
-  isCurrent: boolean;
+  upstream: string | null;
+  ahead: number;
+  behind: number;
 };
 
 // -------------------------------------------------------------------> Repositories
@@ -55,13 +56,17 @@ export function initializeNewRepository(
 
 // -------------------------------------------------------------------> Branches
 
-export function getRepositoryBranches(path: string): Promise<Branch[]> {
-  return invoke<Branch[]>("get_repository_branches", { path });
+export function getRepositoryBranches(path: string): Promise<string[]> {
+  return invoke<string[]>("get_repository_branches", { path });
 }
 
 export function switchCurrentBranch(
   path: string,
-  branch: Branch,
+  branch: string,
 ): Promise<string> {
   return invoke("switch_current_branch", { path, branch });
+}
+
+export function getCurrentBranch(path: string): Promise<Branch | null> {
+  return invoke<Branch | null>("get_current_branch", { path });
 }
