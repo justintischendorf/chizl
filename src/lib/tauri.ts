@@ -82,3 +82,11 @@ export function getCurrentBranch(path: string): Promise<Branch | null> {
 export function publishBranch(path: string, branch: string): Promise<string> {
   return invoke<string>("publish_branch", { path, branch });
 }
+
+export function commitChanges(
+  path: string,
+  title: string,
+  description?: string,
+): Promise<string> {
+  return invoke<string>("commit_changes", { path, title, description });
+}

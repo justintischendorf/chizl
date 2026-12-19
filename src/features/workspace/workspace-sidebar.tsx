@@ -1,4 +1,3 @@
-import { useQueries } from "@tanstack/react-query";
 import {
   ChevronRight,
   CloudDownload,
@@ -21,7 +20,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
-import Separator from "../../components/ui/separator";
+import { Separator } from "../../components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -32,29 +31,23 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "../../components/ui/sidebar";
-import {
-  currentBranchQueryFn,
-  currentBranchQueryKey,
-} from "../../hooks/use-current-branch";
 import { RepositoryProps } from "../../lib/repositories";
+import { Branch } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
+
+type WorkspaceSidebarProps = {
+  repositories: RepositoryProps[];
+  selectedRepository: RepositoryProps;
+  currentBranches: (Branch | null | undefined)[];
+  onSelect: (path: string) => void;
+};
 
 export function WorkspaceSidebar({
   repositories,
   selectedRepository,
+  currentBranches,
   onSelect,
-}: {
-  repositories: RepositoryProps[];
-  selectedRepository: RepositoryProps;
-  onSelect: (path: string) => void;
-}) {
-  const currentBranches = useQueries({
-    queries: repositories.map((repo) => ({
-      queryKey: currentBranchQueryKey(repo.path),
-      queryFn: () => currentBranchQueryFn(repo.path),
-    })),
-  });
-
+}: WorkspaceSidebarProps) {
   const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
     useState(false);
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
@@ -122,9 +115,12 @@ export function WorkspaceSidebar({
           {repositories.map((repo, index) => (
             <SidebarMenuItem key={repo.path}>
               <SidebarMenuButton
-                onClick={() => onSelect(repo.path)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelect(repo.path);
+                }}
                 className={cn(
-                  "bg-background py-8 pr-4 transition-colors hover:bg-muted",
+                  "bg-transparent py-8 pr-4 transition-colors hover:bg-muted",
                   repo.path === selectedRepository.path && "bg-muted",
                 )}
               >
@@ -139,7 +135,7 @@ export function WorkspaceSidebar({
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />
                       <span className="truncate font-mono text-xxs text-muted-foreground">
-                        {currentBranches[index]?.data?.name}
+                        {currentBranches[index]?.name}
                       </span>
                     </div>
                   </div>
@@ -160,7 +156,7 @@ export function WorkspaceSidebar({
           aria-label="Change commit identity"
           title="Change commit identity"
           variant={"ghost"}
-          className="group/commit h-auto w-full justify-start gap-2.5 px-2 py-2 text-left hover:bg-muted-subdued"
+          className="group/commit h-auto w-full justify-start gap-2.5 px-2 py-2 text-left"
         >
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs font-medium text-primary-emphasis">
             TU
@@ -171,7 +167,7 @@ export function WorkspaceSidebar({
               test@example.com
             </span>
           </span>
-          <ChevronRight className="size-3.5 text-muted-foreground opacity-0 transition-all duration-150 ease-in-out group-hover/commit:translate-x-0.5 group-hover/commit:opacity-100 group-focus-visible/commit:opacity-100" />
+          <ChevronRight className="size-3.5 text-muted-foreground transition-all duration-150 ease-in-out group-hover/commit:translate-x-1" />
         </Button>
       </SidebarFooter>
       <AddExistingRepositoryDialog

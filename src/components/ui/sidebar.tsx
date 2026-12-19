@@ -9,7 +9,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 import Button from "./button";
 import Input from "./input";
-import Separator from "./separator";
+import { Separator } from "./separator";
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
@@ -193,7 +193,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="group-data-[variant=floating]:ring-sidebar-border flex size-full flex-col bg-[rgb(8_8_11/0.38)] backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1"
+          className="group-data-[variant=floating]:ring-sidebar-border flex size-full flex-col bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1"
         >
           {children}
         </div>

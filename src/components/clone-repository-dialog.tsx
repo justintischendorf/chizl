@@ -2,6 +2,7 @@ import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import { CloudDownload, FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
+import useErrorToast from "../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../hooks/use-repositories";
 import { queryClient } from "../lib/query-client";
 import {
@@ -12,7 +13,7 @@ import {
   type RepositoryProps,
 } from "../lib/repositories";
 import { cloneRepositoryFromRemote } from "../lib/tauri";
-import ToastDialog from "./toast-dialog";
+import { BouncingDots } from "./ui/bouncing-dots";
 import Button from "./ui/button";
 import {
   Dialog,
@@ -23,8 +24,7 @@ import {
 } from "./ui/dialog";
 import Input from "./ui/input";
 import { Label } from "./ui/label";
-import Separator from "./ui/separator";
-import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import { Separator } from "./ui/separator";
 import { toast } from "./ui/toast";
 
 type CloneRepositoryProps = {
@@ -38,19 +38,23 @@ export default function CloneRepositoryDialog({
   onOpenChange,
   repositories,
 }: CloneRepositoryProps) {
-  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [url, setUrl] = useState<string>("");
   const [path, setPath] = useState<string>("");
   const [isCloning, setIsCloning] = useState<boolean>(false);
-  const name = getBaseName(url.trim()).replace(/\.git$/, "");
-  const targetPath = `${normalizePath(path)}/${name}`;
-  const errorTitle = "Failed to clone repository";
+  const name: string = getBaseName(url.trim()).replace(/\.git$/, "");
+  const targetPath: string = `${normalizePath(path)}/${name}`;
+
+  const { showError, errorDialog } = useErrorToast();
+
+  function resetStates() {
+    setUrl("");
+    setPath("");
+    setIsCloning(false);
+  }
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setUrl("");
-      setPath("");
-      setIsCloning(false);
+      resetStates();
     }
     onOpenChange(nextOpen);
   }
@@ -88,17 +92,7 @@ export default function CloneRepositoryDialog({
       handleOpenChange(false);
     } catch (e) {
       handleOpenChange(false);
-      const id = toast.add({
-        type: "error",
-        title: errorTitle,
-        actionProps: {
-          children: "Details",
-          onClick() {
-            setErrorDetails(String(e));
-            toast.close(id);
-          },
-        },
-      });
+      showError("Failed to clone repository", e);
     } finally {
       setIsCloning(false);
     }
@@ -156,7 +150,10 @@ export default function CloneRepositoryDialog({
                 title="Choose folder"
                 variant={"outline"}
                 size={"sm"}
-                onClick={handleFilePick}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleFilePick();
+                }}
               >
                 <FolderSearch />
               </Button>
@@ -192,7 +189,10 @@ export default function CloneRepositoryDialog({
               aria-label="Cancel"
               title="Cancel"
               variant={"outline"}
-              onClick={() => handleOpenChange(false)}
+              onClick={(e) => {
+                e.preventDefault();
+                handleOpenChange(false);
+              }}
             >
               Cancel
             </Button>
@@ -205,9 +205,7 @@ export default function CloneRepositoryDialog({
               className={isCloning ? "disabled:opacity-100" : "text-foreground"}
             >
               {isCloning ? (
-                <TextShimmerWave className="text-foreground" duration={1.4}>
-                  Cloning
-                </TextShimmerWave>
+                <BouncingDots className="w-8" />
               ) : (
                 "Clone repository"
               )}
@@ -215,14 +213,7 @@ export default function CloneRepositoryDialog({
           </div>
         </form>
       </DialogContent>
-      <ToastDialog
-        open={errorDetails !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorDetails(null);
-        }}
-        details={errorDetails ?? ""}
-        title={errorTitle}
-      />
+      {errorDialog}
     </Dialog>
   );
 }

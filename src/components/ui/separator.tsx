@@ -1,16 +1,25 @@
-import type { ComponentProps } from "react";
+"use client";
+
+import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 
 import { cn } from "../../lib/utils";
 
-export default function Separator({
+function Separator({
   className,
+  orientation = "horizontal",
   ...props
-}: ComponentProps<"div">) {
+}: SeparatorPrimitive.Props) {
   return (
-    <div
-      role="separator"
-      className={cn("h-px w-full shrink-0 bg-muted-foreground/10", className)}
+    <SeparatorPrimitive
+      data-slot="separator"
+      orientation={orientation}
+      className={cn(
+        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
+        className,
+      )}
       {...props}
     />
   );
 }
+
+export { Separator };

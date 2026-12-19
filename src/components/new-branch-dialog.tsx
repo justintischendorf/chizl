@@ -1,10 +1,11 @@
 import { GitBranch } from "lucide-react";
 import { useState } from "react";
 
-import useRepositoryBranches from "../hooks/use-repository-branches";
+import useErrorToast from "../hooks/use-error-toast";
+import { refreshBranches } from "../lib/refresh-branches";
 import { RepositoryProps } from "../lib/repositories";
 import { createNewBranch } from "../lib/tauri";
-import ToastDialog from "./toast-dialog";
+import { BouncingDots } from "./ui/bouncing-dots";
 import Button from "./ui/button";
 import {
   Dialog,
@@ -15,42 +16,42 @@ import {
 } from "./ui/dialog";
 import Input from "./ui/input";
 import { Label } from "./ui/label";
-import Separator from "./ui/separator";
-import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import { Separator } from "./ui/separator";
 import { toast } from "./ui/toast";
 
 type NewBranchProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedRepository: RepositoryProps;
+  repositoryBranches: string[] | undefined;
 };
 
 export default function NewBranchDialog({
   open,
   onOpenChange,
   selectedRepository,
+  repositoryBranches,
 }: NewBranchProps) {
-  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [isCreating, setIsCreating] = useState<boolean>(false);
 
-  const errorTitle = "Failed to create new branch";
+  const { showError, errorDialog } = useErrorToast();
 
-  const { data: repositoryBranches } = useRepositoryBranches(
-    selectedRepository.path,
-  );
+  function resetStates() {
+    setName("");
+    setIsCreating(false);
+  }
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setName("");
-      setIsCreating(false);
+      resetStates();
     }
     onOpenChange(nextOpen);
   }
 
   async function handleCreate() {
     const isAlreadyExisting = repositoryBranches?.some(
-      (newName) => newName === name.trim().toLowerCase(),
+      (newName) => newName.trim().toLowerCase() === name.trim().toLowerCase(),
     );
 
     if (isAlreadyExisting) {
@@ -64,21 +65,12 @@ export default function NewBranchDialog({
 
     try {
       setIsCreating(true);
-      await createNewBranch(name, selectedRepository.path);
+      await createNewBranch(name.trim(), selectedRepository.path);
+      await refreshBranches(selectedRepository.path);
       handleOpenChange(false);
     } catch (e) {
       handleOpenChange(false);
-      const id = toast.add({
-        type: "error",
-        title: errorTitle,
-        actionProps: {
-          children: "Details",
-          onClick() {
-            setErrorDetails(String(e));
-            toast.close(id);
-          },
-        },
-      });
+      showError("Failed to create new branch", e);
     } finally {
       setIsCreating(false);
     }
@@ -124,7 +116,10 @@ export default function NewBranchDialog({
             aria-label="Cancel"
             title="Cancel"
             variant={"outline"}
-            onClick={() => handleOpenChange(false)}
+            onClick={(e) => {
+              e.preventDefault();
+              handleOpenChange(false);
+            }}
           >
             Cancel
           </Button>
@@ -132,29 +127,19 @@ export default function NewBranchDialog({
             type="button"
             aria-label="Create branch"
             title="Create branch"
-            disabled={isCreating || name === ""}
+            disabled={isCreating || name.trim() === ""}
             aria-busy={isCreating}
-            onClick={() => void handleCreate()}
+            onClick={(e) => {
+              e.preventDefault();
+              handleCreate();
+            }}
             className={isCreating ? "disabled:opacity-100" : "text-foreground"}
           >
-            {isCreating ? (
-              <TextShimmerWave className="text-foreground" duration={1.4}>
-                Creating
-              </TextShimmerWave>
-            ) : (
-              "Create branch"
-            )}
+            {isCreating ? <BouncingDots className="w-8" /> : "Create branch"}
           </Button>
         </div>
       </DialogContent>
-      <ToastDialog
-        open={errorDetails !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorDetails(null);
-        }}
-        details={errorDetails ?? ""}
-        title={errorTitle}
-      />
+      {errorDialog}
     </Dialog>
   );
 }

@@ -3,6 +3,7 @@ import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import { FolderCode, FolderUp, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import useErrorToast from "../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../hooks/use-repositories";
 import { queryClient } from "../lib/query-client";
 import {
@@ -14,7 +15,7 @@ import {
 } from "../lib/repositories";
 import { addExistingRepository } from "../lib/tauri";
 import { cn } from "../lib/utils";
-import ToastDialog from "./toast-dialog";
+import { BouncingDots } from "./ui/bouncing-dots";
 import Button from "./ui/button";
 import {
   Dialog,
@@ -25,8 +26,7 @@ import {
 } from "./ui/dialog";
 import Input from "./ui/input";
 import { Label } from "./ui/label";
-import Separator from "./ui/separator";
-import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import { Separator } from "./ui/separator";
 import { toast } from "./ui/toast";
 
 type AddExistingRepositoryProps = {
@@ -40,18 +40,22 @@ export default function AddExistingRepositoryDialog({
   onOpenChange,
   repositories,
 }: AddExistingRepositoryProps) {
-  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [path, setPath] = useState<string>("");
-  const name = getBaseName(path);
-  const errorTitle = "Failed to add repository";
+  const name: string = getBaseName(path);
+
+  const { showError, errorDialog } = useErrorToast();
+
+  function resetStates() {
+    setPath("");
+    setIsDragging(false);
+    setIsAdding(false);
+  }
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setPath("");
-      setIsDragging(false);
-      setIsAdding(false);
+      resetStates();
     }
     onOpenChange(nextOpen);
   }
@@ -89,17 +93,7 @@ export default function AddExistingRepositoryDialog({
       handleOpenChange(false);
     } catch (e) {
       handleOpenChange(false);
-      const id = toast.add({
-        type: "error",
-        title: errorTitle,
-        actionProps: {
-          children: "Details",
-          onClick() {
-            setErrorDetails(String(e));
-            toast.close(id);
-          },
-        },
-      });
+      showError("Failed to add repository", e);
     } finally {
       setIsAdding(false);
     }
@@ -154,7 +148,10 @@ export default function AddExistingRepositoryDialog({
                 aria-label="Choose repository"
                 title="Choose repository"
                 variant={"link"}
-                onClick={handleFilePick}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleFilePick();
+                }}
                 className="h-auto p-0 align-baseline text-xs text-primary-emphasis"
               >
                 choose one
@@ -195,7 +192,10 @@ export default function AddExistingRepositoryDialog({
               aria-label="Cancel"
               title="Cancel"
               variant={"outline"}
-              onClick={() => handleOpenChange(false)}
+              onClick={(e) => {
+                e.preventDefault();
+                handleOpenChange(false);
+              }}
             >
               Cancel
             </Button>
@@ -205,30 +205,18 @@ export default function AddExistingRepositoryDialog({
               title="Add repository"
               disabled={isAdding || !isAbsolutePath(path)}
               aria-busy={isAdding}
-              onClick={handleAdd}
+              onClick={(e) => {
+                e.preventDefault();
+                handleAdd();
+              }}
               className={isAdding ? "disabled:opacity-100" : "text-foreground"}
             >
-              {isAdding ? (
-                <>
-                  <TextShimmerWave className="text-foreground" duration={1.4}>
-                    Adding
-                  </TextShimmerWave>
-                </>
-              ) : (
-                "Add repository"
-              )}
+              {isAdding ? <BouncingDots className="w-8" /> : "Add repository"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-      <ToastDialog
-        open={errorDetails !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorDetails(null);
-        }}
-        details={errorDetails ?? ""}
-        title={errorTitle}
-      />
+      {errorDialog}
     </>
   );
 }
