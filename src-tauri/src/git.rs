@@ -2,6 +2,11 @@ use std::path::Path;
 use std::process::Command;
 
 pub(crate) fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
+    git_raw(dir, args).map(|out| out.trim().to_string())
+}
+
+/// Like `git`, but keeps leading and trailing whitespace of the output
+pub(crate) fn git_raw(dir: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.args(args)
         .current_dir(dir)
@@ -16,7 +21,7 @@ pub(crate) fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
 
     let out = cmd.output().map_err(|e| format!("git not found: {e}"))?;
     if out.status.success() {
-        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
         if stderr.is_empty() {

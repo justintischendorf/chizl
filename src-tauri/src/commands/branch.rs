@@ -1,4 +1,4 @@
-use crate::git::git;
+use crate::git::{git, git_raw};
 use std::path::Path;
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -8,6 +8,12 @@ pub struct Branch {
     upstream: Option<String>,
     ahead: u32,
     behind: u32,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct ChangedFile {
+    path: String,
+    status: String,
 }
 
 fn parse_track(track: &str) -> (u32, u32) {
@@ -141,6 +147,7 @@ pub async fn publish_branch(path: String, branch: String) -> Result<String, Stri
 #[tauri::command]
 pub async fn commit_changes(
     path: String,
+    to_be_committed: Vec<ChangedFile>,
     title: String,
     description: String,
 ) -> Result<String, String> {
@@ -150,8 +157,51 @@ pub async fn commit_changes(
             return Err(format!("No repository found under {path}"));
         }
 
-        git(dir, &["add", "-A"])?;
-        git(dir, &["commit", "-m", &title, "-m", &description])
+        let mut args = vec![
+            "--literal-pathspecs",
+            "commit",
+            "-m",
+            &title,
+            "-m",
+            &description,
+            "--only",
+            "--",
+        ];
+
+        for file in &to_be_committed {
+            if file.status == "??" {
+                git(dir, &["--literal-pathspecs", "add", "--", &file.path])?;
+            }
+            args.push(&file.path);
+        }
+
+        git(dir, &args)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_changed_files(path: String) -> Result<Vec<ChangedFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let out = git_raw(
+            dir,
+            &["status", "--porcelain", "-z", "-uall", "--no-renames"],
+        )?;
+
+        Ok(out
+            .split('\0')
+            .filter(|entry| !entry.is_empty())
+            .map(|entry| ChangedFile {
+                status: entry[..2].trim().to_string(),
+                path: entry[3..].to_string(),
+            })
+            .collect())
     })
     .await
     .map_err(|e| e.to_string())?

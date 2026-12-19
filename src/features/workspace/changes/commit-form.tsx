@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { useState } from "react";
 
 import { BouncingDots } from "../../../components/ui/bouncing-dots";
@@ -8,15 +8,19 @@ import { Textarea } from "../../../components/ui/textarea";
 import useErrorToast from "../../../hooks/use-error-toast";
 import { refreshBranches } from "../../../lib/refresh-branches";
 import { RepositoryProps } from "../../../lib/repositories";
-import { commitChanges } from "../../../lib/tauri";
-
-const MAX_DESCRIPTION_LENGTH: number = 72;
+import { Branch, ChangedFile, commitChanges } from "../../../lib/tauri";
 
 type CommitFormProps = {
   selectedRepository: RepositoryProps;
+  currentBranch: Branch | null | undefined;
+  toBeCommitted: ChangedFile[];
 };
 
-export default function CommitForm({ selectedRepository }: CommitFormProps) {
+export default function CommitForm({
+  selectedRepository,
+  currentBranch,
+  toBeCommitted,
+}: CommitFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [isCommitting, setIsCommitting] = useState<boolean>(false);
@@ -31,7 +35,12 @@ export default function CommitForm({ selectedRepository }: CommitFormProps) {
   async function handleCommit() {
     setIsCommitting(true);
     try {
-      await commitChanges(selectedRepository.path, title, description);
+      await commitChanges(
+        selectedRepository.path,
+        toBeCommitted,
+        title,
+        description,
+      );
       await refreshBranches(selectedRepository.path);
       resetStates();
     } catch (e) {
@@ -42,7 +51,7 @@ export default function CommitForm({ selectedRepository }: CommitFormProps) {
   }
 
   return (
-    <div className="flex h-1/4 flex-col overflow-hidden rounded-xl border border-border bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
+    <div className="flex h-1/4 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
       <Input
         required
         id="commit-title"
@@ -60,36 +69,34 @@ export default function CommitForm({ selectedRepository }: CommitFormProps) {
       />
       <div className="flex min-h-0 items-center justify-between gap-2 px-2 py-2">
         <span className="flex min-w-0 items-center gap-1 text-xxs text-muted-foreground">
-          <span className="shrink-0 whitespace-nowrap">44 files</span>
-          <ArrowRight className="size-3 shrink-0" />
-          <span className="min-w-0 truncate">feat/workspace</span>
-        </span>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="font-mono text-xxs text-muted-foreground">
-            {title.length}/{MAX_DESCRIPTION_LENGTH}
+          <span className="shrink-0 whitespace-nowrap">
+            {toBeCommitted?.length} files
           </span>
-          <Button
-            type="button"
-            title="Commit changes"
-            aria-label="Commit changes"
-            size="xs"
-            disabled={
-              title.trim() === "" ||
-              title.length > MAX_DESCRIPTION_LENGTH ||
-              isCommitting
-            }
-            onClick={(e) => {
-              e.preventDefault();
-              handleCommit();
-            }}
-          >
-            {isCommitting ? (
-              <BouncingDots className="w-6" />
-            ) : (
+          <ArrowRight className="size-3 shrink-0" />
+          <span className="min-w-0 truncate">{currentBranch?.name}</span>
+        </span>
+        <Button
+          type="button"
+          title="Commit changes"
+          aria-label="Commit changes"
+          size="xs"
+          disabled={
+            title.trim() === "" || toBeCommitted.length === 0 || isCommitting
+          }
+          onClick={(e) => {
+            e.preventDefault();
+            handleCommit();
+          }}
+        >
+          {isCommitting ? (
+            <BouncingDots className="w-6" />
+          ) : (
+            <div className="flex items-center gap-1">
               <span>Commit</span>
-            )}
-          </Button>
-        </div>
+              <ArrowUp />
+            </div>
+          )}
+        </Button>
       </div>
       {errorDialog}
     </div>

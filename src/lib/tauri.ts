@@ -26,6 +26,8 @@ export type Branch = {
   behind: number;
 };
 
+export type ChangedFile = { path: string; status: string };
+
 // -------------------------------------------------------------------> Repositories
 
 export function cloneRepositoryFromRemote(
@@ -85,8 +87,18 @@ export function publishBranch(path: string, branch: string): Promise<string> {
 
 export function commitChanges(
   path: string,
+  toBeCommitted: ChangedFile[],
   title: string,
   description?: string,
 ): Promise<string> {
-  return invoke<string>("commit_changes", { path, title, description });
+  return invoke<string>("commit_changes", {
+    path,
+    toBeCommitted,
+    title,
+    description,
+  });
+}
+
+export function getChangedFiles(path: string): Promise<ChangedFile[]> {
+  return invoke<ChangedFile[]>("get_changed_files", { path });
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Separator } from "../../components/ui/separator";
 import { SidebarInset } from "../../components/ui/sidebar";
+import useChangedFiles from "../../hooks/use-changed-files";
 import useCurrentBranch from "../../hooks/use-current-branch";
 import useCurrentBranches from "../../hooks/use-current-branches";
 import useErrorToast from "../../hooks/use-error-toast";
@@ -29,6 +30,9 @@ export default function WorkspaceScreen({
   const { data: currentBranches, error: currentBranchesError } =
     useCurrentBranches(repositories);
 
+  const { data: changedFiles, error: changedFilesError } =
+    useChangedFiles(selectedPath);
+
   const selectedRepository =
     repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
 
@@ -39,7 +43,15 @@ export default function WorkspaceScreen({
     if (currentBranchesError) {
       showError("Could not load current branches", currentBranchesError);
     }
-  }, [repositoryBranchesError, currentBranchesError, showError]);
+    if (changedFilesError) {
+      showError("Could not load changed files", changedFilesError);
+    }
+  }, [
+    repositoryBranchesError,
+    currentBranchesError,
+    changedFilesError,
+    showError,
+  ]);
 
   return (
     <div className="flex h-[calc(100svh-3.25rem)] w-full">
@@ -56,7 +68,11 @@ export default function WorkspaceScreen({
           repositoryBranches={repositoryBranches}
         />
         <div className="flex min-h-0 flex-1">
-          <ChangesPanel selectedRepository={selectedRepository} />
+          <ChangesPanel
+            selectedRepository={selectedRepository}
+            currentBranch={currentBranch}
+            changedFiles={changedFiles}
+          />
           <Separator orientation="vertical" className="w-px bg-border" />
           <EditedPanel />
         </div>
