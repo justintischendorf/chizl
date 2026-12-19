@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+
 @font-face {
   font-family: "Geist";
   font-style: normal;

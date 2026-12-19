@@ -2,12 +2,12 @@ import { ChevronRight, FolderCode, Plus } from "lucide-react";
 import { useState } from "react";
 
 import AddExistingRepositoryDialog from "../../components/add-existing-repository-dialog";
-import CloneRepositoryForm from "../../components/clone-repository-form";
 import CreateNewRepositoryDialog from "../../components/create-new-repository-dialog";
 import Button from "../../components/ui/button";
-import Separator from "../../components/ui/separator";
+import { Separator } from "../../components/ui/separator";
 import { WanderingEyes } from "../../components/ui/wandering-eyes";
 import { RepositoryProps } from "../../lib/repositories";
+import CloneRepositoryForm from "./clone-repository-form";
 
 type WelcomeScreenProps = {
   repositories: RepositoryProps[];
@@ -39,7 +39,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
           <div className="mt-10 flex flex-col items-baseline gap-2">
             <p className="text-sm text-muted-foreground">Start locally</p>
             <div className="rounded-xl border border-border bg-muted">
-              <Separator></Separator>
+              <Separator />
               <Button
                 type="button"
                 aria-label="Create repository"

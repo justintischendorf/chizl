@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import useErrorToast from "../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../hooks/use-repositories";
 import { queryClient } from "../lib/query-client";
 import {
@@ -20,7 +21,7 @@ import {
   initializeNewRepository,
   LicenseOption,
 } from "../lib/tauri";
-import ToastDialog from "./toast-dialog";
+import { BouncingDots } from "./ui/bouncing-dots";
 import Button from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import {
@@ -40,8 +41,7 @@ import {
 } from "./ui/dialog";
 import Input from "./ui/input";
 import { Label } from "./ui/label";
-import Separator from "./ui/separator";
-import { TextShimmerWave } from "./ui/text-shimmer-wave";
+import { Separator } from "./ui/separator";
 import { toast } from "./ui/toast";
 
 type Option<T> = { value: T; label: string };
@@ -78,7 +78,6 @@ export default function CreateNewRepositoryDialog({
   onOpenChange,
   repositories,
 }: CreateNewRepositoryProps) {
-  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [path, setPath] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [gitIgnoreOption, setGitIgnoreOption] =
@@ -89,16 +88,21 @@ export default function CreateNewRepositoryDialog({
   const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
     null,
   );
-  const errorTitle = "Failed to create new repository";
+
+  const { showError, errorDialog } = useErrorToast();
+
+  function resetStates() {
+    setPath("");
+    setName("");
+    setGitIgnoreOption("none");
+    setLicenseOption("none");
+    setIsWithReadme(false);
+    setIsCreating(false);
+  }
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
-      setPath("");
-      setName("");
-      setGitIgnoreOption("none");
-      setLicenseOption("none");
-      setIsWithReadme(false);
-      setIsCreating(false);
+      resetStates();
     }
     onOpenChange(nextOpen);
   }
@@ -142,17 +146,7 @@ export default function CreateNewRepositoryDialog({
       handleOpenChange(false);
     } catch (e) {
       handleOpenChange(false);
-      const id = toast.add({
-        type: "error",
-        title: errorTitle,
-        actionProps: {
-          children: "Details",
-          onClick() {
-            setErrorDetails(String(e));
-            toast.close(id);
-          },
-        },
-      });
+      showError("Failed to create new repository", e);
     } finally {
       setIsCreating(false);
     }
@@ -208,7 +202,10 @@ export default function CreateNewRepositoryDialog({
                 title="Choose folder"
                 variant={"outline"}
                 size={"sm"}
-                onClick={handleFilePick}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleFilePick();
+                }}
               >
                 <FolderSearch />
               </Button>
@@ -321,7 +318,10 @@ export default function CreateNewRepositoryDialog({
               aria-label="Cancel"
               title="Cancel"
               variant={"outline"}
-              onClick={() => handleOpenChange(false)}
+              onClick={(e) => {
+                e.preventDefault();
+                handleOpenChange(false);
+              }}
             >
               Cancel
             </Button>
@@ -331,17 +331,16 @@ export default function CreateNewRepositoryDialog({
               title="Create repository"
               disabled={isCreating || !isAbsolutePath(path) || name === ""}
               aria-busy={isCreating}
-              onClick={handleCreate}
+              onClick={(e) => {
+                e.preventDefault();
+                handleCreate();
+              }}
               className={
                 isCreating ? "disabled:opacity-100" : "text-foreground"
               }
             >
               {isCreating ? (
-                <>
-                  <TextShimmerWave className="text-foreground" duration={1.4}>
-                    Creating
-                  </TextShimmerWave>
-                </>
+                <BouncingDots className="w-8" />
               ) : (
                 "Create repository"
               )}
@@ -349,14 +348,7 @@ export default function CreateNewRepositoryDialog({
           </div>
         </div>
       </DialogContent>
-      <ToastDialog
-        open={errorDetails !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorDetails(null);
-        }}
-        details={errorDetails ?? ""}
-        title={errorTitle}
-      />
+      {errorDialog}
     </Dialog>
   );
 }

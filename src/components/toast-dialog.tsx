@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "./ui/dialog";
-import Separator from "./ui/separator";
+import { Separator } from "./ui/separator";
 
 type ToastDialoProps = {
   open: boolean;
@@ -60,7 +60,10 @@ export default function ToastDialog({
                 size={"xs"}
                 variant={"ghost"}
                 className="p-0"
-                onClick={handleCopyToClipboard}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleCopyToClipboard();
+                }}
               >
                 {!isCopied ? <Copy /> : <Check className="text-positive" />}
                 <span>Copy to clipboard</span>

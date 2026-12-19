@@ -2,24 +2,24 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { CloudDownload, FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
 
-import { repositoriesQueryKey } from "../hooks/use-repositories";
-import { queryClient } from "../lib/query-client";
+import { BouncingDots } from "../../components/ui/bouncing-dots";
+import Button from "../../components/ui/button";
+import Input from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Separator } from "../../components/ui/separator";
+import { toast } from "../../components/ui/toast";
+import useErrorToast from "../../hooks/use-error-toast";
+import { repositoriesQueryKey } from "../../hooks/use-repositories";
+import { queryClient } from "../../lib/query-client";
 import {
   addRepository,
   getBaseName,
   isAbsolutePath,
   normalizePath,
   type RepositoryProps,
-} from "../lib/repositories";
-import { cloneRepositoryFromRemote } from "../lib/tauri";
-import { cn } from "../lib/utils";
-import ToastDialog from "./toast-dialog";
-import Button from "./ui/button";
-import Input from "./ui/input";
-import { Label } from "./ui/label";
-import Separator from "./ui/separator";
-import { TextShimmerWave } from "./ui/text-shimmer-wave";
-import { toast } from "./ui/toast";
+} from "../../lib/repositories";
+import { cloneRepositoryFromRemote } from "../../lib/tauri";
+import { cn } from "../../lib/utils";
 
 type CloneRepositoryFormProps = {
   repositories: RepositoryProps[];
@@ -30,13 +30,13 @@ export default function CloneRepositoryForm({
   repositories,
   classname,
 }: CloneRepositoryFormProps) {
-  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [url, setUrl] = useState<string>("");
   const [path, setPath] = useState<string>("");
   const [isCloning, setIsCloning] = useState<boolean>(false);
-  const name = getBaseName(url.trim()).replace(/\.git$/, "");
-  const targetPath = `${normalizePath(path)}/${name}`;
-  const errorTitle = "Failed to clone repository";
+  const name: string = getBaseName(url.trim()).replace(/\.git$/, "");
+  const targetPath: string = `${normalizePath(path)}/${name}`;
+
+  const { showError, errorDialog } = useErrorToast();
 
   function resetStates() {
     setUrl("");
@@ -78,17 +78,7 @@ export default function CloneRepositoryForm({
       resetStates();
     } catch (e) {
       resetStates();
-      const id = toast.add({
-        type: "error",
-        title: errorTitle,
-        actionProps: {
-          children: "Details",
-          onClick() {
-            setErrorDetails(String(e));
-            toast.close(id);
-          },
-        },
-      });
+      showError("Failed to clone repository", e);
     } finally {
       setIsCloning(false);
     }
@@ -150,7 +140,10 @@ export default function CloneRepositoryForm({
               title="Choose folder"
               variant={"outline"}
               size={"sm"}
-              onClick={handleFilePick}
+              onClick={(e) => {
+                e.preventDefault();
+                handleFilePick();
+              }}
             >
               <FolderSearch />
             </Button>
@@ -191,24 +184,11 @@ export default function CloneRepositoryForm({
             aria-busy={isCloning}
             className={isCloning ? "disabled:opacity-100" : "text-foreground"}
           >
-            {isCloning ? (
-              <TextShimmerWave className="text-foreground" duration={1.4}>
-                Cloning
-              </TextShimmerWave>
-            ) : (
-              "Clone repository"
-            )}
+            {isCloning ? <BouncingDots className="w-8" /> : "Clone repository"}
           </Button>
         </div>
       </div>
-      <ToastDialog
-        open={errorDetails !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorDetails(null);
-        }}
-        details={errorDetails ?? ""}
-        title={errorTitle}
-      />
+      {errorDialog}
     </form>
   );
 }
