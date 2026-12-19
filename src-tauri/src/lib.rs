@@ -21,6 +21,7 @@ pub fn run() {
             branch::create_new_branch,
             branch::get_current_branch,
             branch::publish_branch,
+            branch::commit_changes,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
