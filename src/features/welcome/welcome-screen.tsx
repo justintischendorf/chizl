@@ -26,7 +26,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
           <h1 className="flex flex-col text-4xl font-bold">
             <span className="flex items-center gap-3 text-foreground">
               Let's carve out
-              <WanderingEyes className="h-[1.1em] [--duration:16s]" />
+              <WanderingEyes className="h-10 [--duration:16s]" />
             </span>
             <span className="text-primary-emphasis">
               your first repository.

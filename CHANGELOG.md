@@ -67,6 +67,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Open repository in visual studio code
   - Fetch origin
   - Publish branch
+- Commit form (#20)
+  - Remove glow from space background
+  - Rename hooks without jsx to .ts
+  - Show git errors written to stdout
+  - Add command to commit changes
+  - Share error toasts and branch refresh
+  - Commit form in workspace
+
+### Bug Fixes
+
+- Make dialog comboboxes clickable and scrollable (#19)
 
 ### Dependencies
 
@@ -87,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Add ci, pr description workflows and dependabot
   - Rename LICENCE to LICENSE and format files
   - Add aggregate CI job for required status check
+- Group changelog by commit type (#18)
 
 [unreleased]: https://github.com/justintischendorf/chizl/compare/v0.1.0..HEAD
 
