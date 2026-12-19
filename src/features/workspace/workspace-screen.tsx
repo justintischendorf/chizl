@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+
+import { Separator } from "../../components/ui/separator";
+import { SidebarInset } from "../../components/ui/sidebar";
+import useCurrentBranch from "../../hooks/use-current-branch";
+import useCurrentBranches from "../../hooks/use-current-branches";
+import useErrorToast from "../../hooks/use-error-toast";
+import useRepositoryBranches from "../../hooks/use-repository-branches";
+import { RepositoryProps } from "../../lib/repositories";
+import ChangesPanel from "./changes/changes-panel";
+import EditedPanel from "./changes/edited-panel";
+import WorkspaceHeader from "./workspace-header";
+import { WorkspaceSidebar } from "./workspace-sidebar";
+
+export default function WorkspaceScreen({
+  repositories,
+}: {
+  repositories: RepositoryProps[];
+}) {
+  const [selectedPath, setSelectedPath] = useState(repositories[0]?.path);
+
+  const { showError, errorDialog } = useErrorToast();
+
+  const { data: currentBranch } = useCurrentBranch(selectedPath);
+
+  const { data: repositoryBranches, error: repositoryBranchesError } =
+    useRepositoryBranches(selectedPath);
+
+  const { data: currentBranches, error: currentBranchesError } =
+    useCurrentBranches(repositories);
+
+  const selectedRepository =
+    repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
+
+  useEffect(() => {
+    if (repositoryBranchesError) {
+      showError("Could not load branches", repositoryBranchesError);
+    }
+    if (currentBranchesError) {
+      showError("Could not load current branches", currentBranchesError);
+    }
+  }, [repositoryBranchesError, currentBranchesError, showError]);
+
+  return (
+    <div className="flex h-[calc(100svh-3.25rem)] w-full">
+      <WorkspaceSidebar
+        repositories={repositories}
+        selectedRepository={selectedRepository}
+        currentBranches={currentBranches}
+        onSelect={setSelectedPath}
+      />
+      <SidebarInset className="min-h-0 min-w-0">
+        <WorkspaceHeader
+          selectedRepository={selectedRepository}
+          currentBranch={currentBranch}
+          repositoryBranches={repositoryBranches}
+        />
+        <div className="flex min-h-0 flex-1">
+          <ChangesPanel selectedRepository={selectedRepository} />
+          <Separator orientation="vertical" className="w-px bg-border" />
+          <EditedPanel />
+        </div>
+      </SidebarInset>
+      {errorDialog}
+    </div>
+  );
+}

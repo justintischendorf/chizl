@@ -4,14 +4,16 @@ import { useEffect } from "react";
 import "./App.css";
 import TitleBar from "./components/title-bar";
 import { SidebarProvider } from "./components/ui/sidebar";
-import { toast } from "./components/ui/toast";
 import WelcomeScreen from "./features/welcome/welcome-screen";
-import Workspace from "./features/workspace/workspace";
+import WorkspaceScreen from "./features/workspace/workspace-screen";
+import useErrorToast from "./hooks/use-error-toast";
 import { useRepositories } from "./hooks/use-repositories";
 
 function App() {
+  const { showError, errorDialog } = useErrorToast();
+
   const {
-    data: repositoriesData = [],
+    data: repositories = [],
     isLoading: isRepositoriesLoading,
     error: repositoriesError,
   } = useRepositories();
@@ -22,23 +24,20 @@ function App() {
 
   useEffect(() => {
     if (!repositoriesError) return;
-    toast.add({
-      type: "error",
-      title: "Could not load repositories",
-      description: repositoriesError.message,
-    });
-  }, [repositoriesError]);
+    showError("Could not load repositories", repositoriesError);
+  }, [repositoriesError, showError]);
 
   return (
     <>
       <TitleBar />
       <SidebarProvider className="min-h-0 flex-1">
-        {isRepositoriesLoading ? null : repositoriesData.length === 0 ? (
-          <WelcomeScreen repositories={repositoriesData} />
+        {isRepositoriesLoading ? null : repositories.length === 0 ? (
+          <WelcomeScreen repositories={repositories} />
         ) : (
-          <Workspace repositories={repositoriesData} />
+          <WorkspaceScreen repositories={repositories} />
         )}
       </SidebarProvider>
+      {errorDialog}
     </>
   );
 }
