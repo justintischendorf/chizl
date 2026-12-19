@@ -18,6 +18,12 @@ pub(crate) fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
     } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        if stderr.is_empty() {
+            // Some errors, like "nothing to commit", only go to stdout
+            Err(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        } else {
+            Err(stderr)
+        }
     }
 }
