@@ -59,7 +59,7 @@ export default function CommitForm({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Summary (required)"
-        className="rounded-none border-0 bg-transparent text-xs font-bold focus-visible:ring-0 md:text-xs"
+        className="rounded-none border-0 bg-transparent text-xs focus-visible:ring-0 md:text-xs"
       />
       <Textarea
         id="commit-description"
@@ -86,6 +86,7 @@ export default function CommitForm({
             title.trim() === "" || toBeCommitted.length === 0 || isCommitting
           }
           aria-busy={isCommitting}
+          className={isCommitting ? "disabled:opacity-100" : undefined}
           onClick={(e) => {
             e.preventDefault();
             handleCommit();
