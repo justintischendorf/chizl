@@ -11,6 +11,7 @@ export default function useCurrentBranches(repositories: RepositoryProps[]) {
     queries: repositories.map((repo) => ({
       queryKey: currentBranchQueryKey(repo.path),
       queryFn: () => currentBranchQueryFn(repo.path),
+      refetchInterval: 30000,
     })),
     combine: (results) => ({
       data: results.map((result) => result.data),
