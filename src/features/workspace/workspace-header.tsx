@@ -29,6 +29,8 @@ import {
   Branch,
   fetchOrigin,
   publishBranch,
+  pullChanges,
+  pushChanges,
   switchCurrentBranch,
 } from "../../lib/tauri";
 import NewBranchDialog from "./new-branch-dialog";
@@ -49,6 +51,8 @@ export default function WorkspaceHeader({
 }: WorkspaceHeaderProps) {
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
+  const [isPulling, setIsPulling] = useState<boolean>(false);
+  const [isPushing, setIsPushing] = useState<boolean>(false);
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
   const [isPublishRepositoryDialogOpen, setIsPublishRepositoryDialogOpen] =
     useState(false);
@@ -84,6 +88,31 @@ export default function WorkspaceHeader({
       showError("Could not publish branch", e);
     } finally {
       setIsPublishing(false);
+    }
+  }
+
+  async function handlePull() {
+    setIsPulling(true);
+    try {
+      await pullChanges(selectedRepository.path);
+    } catch (e) {
+      showError("Could not pull changes", e);
+    } finally {
+      await refreshBranches(selectedRepository.path);
+      setIsPulling(false);
+    }
+  }
+
+  async function handlePush() {
+    setIsPushing(true);
+    try {
+      if (currentBranch)
+        await pushChanges(selectedRepository.path, currentBranch?.name);
+      await refreshBranches(selectedRepository.path);
+    } catch (e) {
+      showError("Could not push changes", e);
+    } finally {
+      setIsPushing(false);
     }
   }
 
@@ -202,6 +231,7 @@ export default function WorkspaceHeader({
                 size={"sm"}
                 disabled={isFetching}
                 aria-busy={isFetching}
+                className={isFetching ? "disabled:opacity-100" : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   handleFetchOrigin();
@@ -225,6 +255,7 @@ export default function WorkspaceHeader({
                   size={"sm"}
                   disabled={isPublishing || !currentBranch}
                   aria-busy={isPublishing}
+                  className={isPublishing ? "disabled:opacity-100" : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     handlePublishBranch();
@@ -249,17 +280,29 @@ export default function WorkspaceHeader({
                         : "Pull"
                     }
                     title="Pull"
-                    disabled={currentBranch.behind === 0}
+                    disabled={currentBranch.behind === 0 || isPulling}
+                    aria-busy={isPulling}
+                    className={isPulling ? "disabled:opacity-100" : undefined}
                     variant={"outline"}
                     size={"sm"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handlePull();
+                    }}
                   >
-                    <ArrowDown />
-                    <span className="text-xxs">
-                      Pull
-                      {currentBranch.behind > 0
-                        ? ` ${currentBranch.behind}`
-                        : ""}
-                    </span>
+                    {isPulling ? (
+                      <BouncingDots className="w-6" />
+                    ) : (
+                      <>
+                        <ArrowDown />
+                        <span className="text-xxs">
+                          Pull
+                          {currentBranch.behind > 0
+                            ? ` ${currentBranch.behind}`
+                            : ""}
+                        </span>
+                      </>
+                    )}
                   </Button>
                   <Button
                     type="button"
@@ -269,15 +312,29 @@ export default function WorkspaceHeader({
                         : "Push"
                     }
                     title="Push"
-                    disabled={currentBranch.ahead === 0}
+                    disabled={currentBranch.ahead === 0 || isPushing}
+                    aria-busy={isPushing}
+                    className={isPushing ? "disabled:opacity-100" : undefined}
                     variant={"default"}
                     size={"sm"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handlePush();
+                    }}
                   >
-                    <ArrowUp />
-                    <span className="text-xxs">
-                      Push
-                      {currentBranch.ahead > 0 ? ` ${currentBranch.ahead}` : ""}
-                    </span>
+                    {isPushing ? (
+                      <BouncingDots className="w-6" />
+                    ) : (
+                      <>
+                        <ArrowUp />
+                        <span className="text-xxs">
+                          Push
+                          {currentBranch.ahead > 0
+                            ? ` ${currentBranch.ahead}`
+                            : ""}
+                        </span>
+                      </>
+                    )}
                   </Button>
                 </>
               )}

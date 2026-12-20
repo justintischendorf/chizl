@@ -117,3 +117,11 @@ export function commitChanges(
 export function getChangedFiles(path: string): Promise<ChangedFile[]> {
   return invoke<ChangedFile[]>("get_changed_files", { path });
 }
+
+export function pullChanges(path: string): Promise<string> {
+  return invoke<string>("pull_changes", { path });
+}
+
+export function pushChanges(path: string, branch: string): Promise<string> {
+  return invoke<string>("push_changes", { path, branch });
+}

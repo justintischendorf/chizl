@@ -276,3 +276,31 @@ pub async fn get_changed_files(path: String) -> Result<Vec<ChangedFile>, String>
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn pull_changes(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        git(dir, &["pull", "--no-rebase", "--quiet"])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn push_changes(path: String, branch: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        git(dir, &["push", "origin", &branch])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
