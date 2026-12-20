@@ -16,6 +16,7 @@ pub fn run() {
             repository::add_existing_repository,
             repository::initialize_new_repository,
             repository::fetch_origin,
+            repository::check_remote,
             branch::get_repository_branches,
             branch::switch_current_branch,
             branch::create_new_branch,

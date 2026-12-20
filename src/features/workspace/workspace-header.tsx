@@ -31,12 +31,14 @@ type WorkspaceHeaderProps = {
   selectedRepository: RepositoryProps;
   currentBranch: Branch | null | undefined;
   repositoryBranches: string[] | undefined;
+  hasOrigin: boolean | undefined;
 };
 
 export default function WorkspaceHeader({
   selectedRepository,
   currentBranch,
   repositoryBranches,
+  hasOrigin,
 }: WorkspaceHeaderProps) {
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
@@ -162,77 +164,94 @@ export default function WorkspaceHeader({
           >
             <OpenInEditor />
           </Button>
-          <Button
-            type="button"
-            aria-label="Fetch"
-            title="Fetch"
-            variant={"outline"}
-            size={"sm"}
-            disabled={isFetching}
-            onClick={(e) => {
-              e.preventDefault();
-              handleFetchOrigin();
-            }}
-          >
-            {isFetching ? (
-              <BouncingDots className="w-6" />
-            ) : (
-              <>
-                <RefreshCw />
-                <span className="text-xxs">Fetch</span>
-              </>
-            )}
-          </Button>
-          <Button
-            type="button"
-            aria-label="Pull"
-            title="Pull"
-            disabled={!currentBranch?.upstream || currentBranch.behind === 0}
-            variant={"outline"}
-            size={"sm"}
-          >
-            <ArrowDown />
-            <span className="text-xxs">
-              Pull{currentBranch?.behind ? ` ${currentBranch.behind}` : ""}
-            </span>
-          </Button>
-          {!currentBranch?.upstream ? (
+          {hasOrigin === false && (
             <Button
               type="button"
-              aria-label="Publish"
-              title="Publish"
-              variant={"default"}
+              aria-label="Publish repository"
+              title="Publish repository"
+              variant={"outline"}
               size={"sm"}
-              disabled={isPublishing || !currentBranch}
-              onClick={(e) => {
-                e.preventDefault();
-                handlePublishBranch();
-              }}
             >
-              {isPublishing ? (
-                <BouncingDots className="w-6" />
+              Publish repository
+            </Button>
+          )}
+          {hasOrigin && (
+            <>
+              <Button
+                type="button"
+                aria-label="Fetch"
+                title="Fetch"
+                variant={"outline"}
+                size={"sm"}
+                disabled={isFetching}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleFetchOrigin();
+                }}
+              >
+                {isFetching ? (
+                  <BouncingDots className="w-6" />
+                ) : (
+                  <>
+                    <RefreshCw />
+                    <span className="text-xxs">Fetch</span>
+                  </>
+                )}
+              </Button>
+              <Button
+                type="button"
+                aria-label="Pull"
+                title="Pull"
+                disabled={
+                  !currentBranch?.upstream || currentBranch.behind === 0
+                }
+                variant={"outline"}
+                size={"sm"}
+              >
+                <ArrowDown />
+                <span className="text-xxs">
+                  Pull{currentBranch?.behind ? ` ${currentBranch.behind}` : ""}
+                </span>
+              </Button>
+              {!currentBranch?.upstream ? (
+                <Button
+                  type="button"
+                  aria-label="Publish"
+                  title="Publish"
+                  variant={"default"}
+                  size={"sm"}
+                  disabled={isPublishing || !currentBranch}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePublishBranch();
+                  }}
+                >
+                  {isPublishing ? (
+                    <BouncingDots className="w-6" />
+                  ) : (
+                    <>
+                      <ArrowUp />
+                      <span className="text-xxs">Publish</span>
+                    </>
+                  )}
+                </Button>
               ) : (
-                <>
+                <Button
+                  type="button"
+                  aria-label="Push"
+                  title="Push"
+                  disabled={currentBranch.ahead === 0}
+                  variant={"default"}
+                  size={"sm"}
+                >
                   <ArrowUp />
-                  <span className="text-xxs">Publish</span>
-                </>
+                  <span className="text-xxs">
+                    Push
+                    {currentBranch.ahead > 0 ? ` ${currentBranch.ahead}` : ""}
+                  </span>
+                </Button>
               )}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              aria-label="Push"
-              title="Push"
-              disabled={currentBranch.ahead === 0}
-              variant={"default"}
-              size={"sm"}
-            >
-              <ArrowUp />
-              <span className="text-xxs">
-                Push
-                {currentBranch.ahead > 0 ? ` ${currentBranch.ahead}` : ""}
-              </span>
-            </Button>
+            </>
           )}
         </div>
       </div>
