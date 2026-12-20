@@ -4,6 +4,14 @@ import { useState } from "react";
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "../../components/ui/combobox";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -24,6 +32,7 @@ type NewBranchProps = {
   onOpenChange: (open: boolean) => void;
   selectedRepository: RepositoryProps;
   repositoryBranches: string[] | undefined;
+  currentBranch: string | undefined;
 };
 
 export default function NewBranchDialog({
@@ -31,14 +40,20 @@ export default function NewBranchDialog({
   onOpenChange,
   selectedRepository,
   repositoryBranches,
+  currentBranch,
 }: NewBranchProps) {
   const [name, setName] = useState<string>("");
   const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [base, setBase] = useState<string | null>(null);
+  const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
 
   const { showError, errorDialog } = useErrorToast();
 
   function resetStates() {
     setName("");
+    setBase(null);
     setIsCreating(false);
   }
 
@@ -65,7 +80,11 @@ export default function NewBranchDialog({
 
     try {
       setIsCreating(true);
-      await createNewBranch(name.trim(), selectedRepository.path);
+      await createNewBranch(
+        selectedRepository.path,
+        name.trim(),
+        base ?? currentBranch ?? "",
+      );
       await refreshBranches(selectedRepository.path);
     } catch (e) {
       showError("Failed to create new branch", e);
@@ -77,6 +96,7 @@ export default function NewBranchDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-120 lg:max-w-140">
+        <div ref={setPopupContainer} className="absolute" />
         <DialogHeader className="flex flex-row gap-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
             <GitBranch className="size-5 shrink-0 text-primary-emphasis" />
@@ -94,18 +114,40 @@ export default function NewBranchDialog({
             handleCreate();
           }}
         >
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="new-branch-name">Name</Label>
-            <Input
-              required
-              autoFocus
-              id="new-branch-name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-              }}
-              placeholder="feat/my-next-feature"
-            />
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="base-branch">Base</Label>
+              <Combobox
+                items={repositoryBranches}
+                value={base ?? currentBranch ?? null}
+                onValueChange={setBase}
+              >
+                <ComboboxInput id="base-branch" className="w-full" />
+                <ComboboxContent container={popupContainer}>
+                  <ComboboxEmpty>No branches found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(branch: string) => (
+                      <ComboboxItem key={branch} value={branch}>
+                        {branch}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="new-branch-name">Name</Label>
+              <Input
+                required
+                autoFocus
+                id="new-branch-name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                }}
+                placeholder="feat/my-next-feature"
+              />
+            </div>
           </div>
           <Separator />
           <div className="flex w-full justify-end gap-2">
@@ -126,7 +168,9 @@ export default function NewBranchDialog({
               type="submit"
               aria-label="Create branch"
               title="Create branch"
-              disabled={isCreating || name.trim() === ""}
+              disabled={
+                isCreating || name.trim() === "" || !(base ?? currentBranch)
+              }
               aria-busy={isCreating}
               size={"sm"}
               className={

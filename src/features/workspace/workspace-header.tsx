@@ -290,6 +290,7 @@ export default function WorkspaceHeader({
         onOpenChange={setIsNewBranchDialogOpen}
         selectedRepository={selectedRepository}
         repositoryBranches={repositoryBranches}
+        currentBranch={currentBranch?.name}
       />
       <PublishRepositoryDialog
         open={isPublishRepositoryDialogOpen}

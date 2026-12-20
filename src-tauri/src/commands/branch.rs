@@ -66,14 +66,20 @@ pub async fn switch_current_branch(path: String, branch: String) -> Result<Strin
 }
 
 #[tauri::command]
-pub async fn create_new_branch(path: String, name: String) -> Result<String, String> {
+pub async fn create_new_branch(path: String, name: String, base: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let dir = Path::new(&path);
         if !dir.is_dir() {
             return Err(format!("No repository found under {path}"));
         }
 
-        git(dir, &["checkout", "-b", &name])
+        let local = format!("refs/heads/{base}");
+        let start = if git(dir, &["rev-parse", "-q", "--verify", &local]).is_ok() {
+            local
+        } else {
+            format!("refs/remotes/origin/{base}")
+        };
+        git(dir, &["checkout", "-b", &name, "--no-track", &start])
     })
     .await
     .map_err(|e| e.to_string())?
