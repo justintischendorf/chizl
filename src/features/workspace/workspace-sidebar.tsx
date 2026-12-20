@@ -42,7 +42,7 @@ type WorkspaceSidebarProps = {
   onSelect: (path: string) => void;
 };
 
-export function WorkspaceSidebar({
+export default function WorkspaceSidebar({
   repositories,
   selectedRepository,
   currentBranches,
@@ -115,6 +115,8 @@ export function WorkspaceSidebar({
           {repositories.map((repo, index) => (
             <SidebarMenuItem key={repo.path}>
               <SidebarMenuButton
+                type="button"
+                aria-current={repo.path === selectedRepository.path}
                 onClick={(e) => {
                   e.preventDefault();
                   onSelect(repo.path);

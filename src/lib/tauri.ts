@@ -60,6 +60,17 @@ export function fetchOrigin(path: string): Promise<string> {
   return invoke<string>("fetch_origin", { path });
 }
 
+export function checkRemote(path: string): Promise<string> {
+  return invoke<string>("check_remote", { path });
+}
+
+export function publishRepository(
+  path: string,
+  remoteUrl: string,
+): Promise<string> {
+  return invoke<string>("publish_repository", { path, remoteUrl });
+}
+
 // -------------------------------------------------------------------> Branches
 
 export function getRepositoryBranches(path: string): Promise<string[]> {

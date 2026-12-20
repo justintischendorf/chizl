@@ -66,12 +66,8 @@ trim = true
 conventional_commits = true
 # Exclude commits that do not match the conventional commits specification.
 filter_unconventional = false
-# Regex replacements applied to commit messages before they are parsed.
-# Used to correct squash-merge messages whose PR title was renamed afterwards.
 commit_preprocessors = [
   { pattern = '^feat: sidebar \(#17\)', replace = "feat: workspace header (#17)" },
-  # Squash merges list the branch's commits as "* type: message" in the body.
-  # Drop the type so they read like the other entries.
   { pattern = '(?m)^\* \w+(\([^)]*\))?!?: ', replace = "* " },
 ]
 # An array of regex based parsers for extracting data from the commit message.

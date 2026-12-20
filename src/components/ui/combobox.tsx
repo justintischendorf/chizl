@@ -40,6 +40,8 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
+      aria-label="Clear selection"
+      title="Clear selection"
       className={cn(className)}
       {...props}
       render={
@@ -71,6 +73,8 @@ function ComboboxInput({
       <InputGroupAddon align="inline-end">
         {showTrigger && (
           <ComboboxTrigger
+            aria-label="Show options"
+            title="Show options"
             disabled={disabled}
             render={
               <InputGroupButton

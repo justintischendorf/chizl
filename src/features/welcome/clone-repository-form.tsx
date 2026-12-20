@@ -34,7 +34,7 @@ export default function CloneRepositoryForm({
   const [path, setPath] = useState<string>("");
   const [isCloning, setIsCloning] = useState<boolean>(false);
   const name: string = getBaseName(url.trim()).replace(/\.git$/, "");
-  const targetPath: string = `${normalizePath(path)}/${name}`;
+  const targetPath: string = `${normalizePath(path.trim())}/${name}`;
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -72,7 +72,10 @@ export default function CloneRepositoryForm({
 
     try {
       setIsCloning(true);
-      const clonedPath = await cloneRepositoryFromRemote(url, targetPath);
+      const clonedPath = await cloneRepositoryFromRemote(
+        url.trim(),
+        targetPath,
+      );
       await addRepository({ path: clonedPath, name });
       await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
       resetStates();
@@ -132,6 +135,7 @@ export default function CloneRepositoryForm({
               }}
               placeholder="/path/to/projects"
               className="flex-10"
+              aria-invalid={path !== "" && !isAbsolutePath(path)}
               aria-describedby="clone-path-hint"
             />
             <Button
@@ -149,7 +153,7 @@ export default function CloneRepositoryForm({
             </Button>
           </div>
           {path !== "" && !isAbsolutePath(path) && (
-            <p className="text-xs text-destructive">
+            <p id="clone-path-hint" className="text-xs text-destructive">
               Please enter an absolute path, e.g. /Users/you/projects.
             </p>
           )}
@@ -180,6 +184,7 @@ export default function CloneRepositoryForm({
             type="submit"
             aria-label="Clone repository"
             title="Clone repository"
+            size={"sm"}
             disabled={isCloning || url.trim() === "" || !isAbsolutePath(path)}
             aria-busy={isCloning}
             className={isCloning ? "disabled:opacity-100" : "text-foreground"}

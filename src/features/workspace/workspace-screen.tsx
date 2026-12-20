@@ -6,12 +6,13 @@ import useChangedFiles from "../../hooks/use-changed-files";
 import useCurrentBranch from "../../hooks/use-current-branch";
 import useCurrentBranches from "../../hooks/use-current-branches";
 import useErrorToast from "../../hooks/use-error-toast";
+import useHasOrigin from "../../hooks/use-has-origin";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
 import { RepositoryProps } from "../../lib/repositories";
 import ChangesPanel from "./changes/changes-panel";
 import EditedPanel from "./changes/edited-panel";
 import WorkspaceHeader from "./workspace-header";
-import { WorkspaceSidebar } from "./workspace-sidebar";
+import WorkspaceSidebar from "./workspace-sidebar";
 
 export default function WorkspaceScreen({
   repositories,
@@ -33,6 +34,8 @@ export default function WorkspaceScreen({
   const { data: changedFiles, error: changedFilesError } =
     useChangedFiles(selectedPath);
 
+  const { data: hasOrigin, error: hasOriginError } = useHasOrigin(selectedPath);
+
   const selectedRepository =
     repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
 
@@ -46,11 +49,15 @@ export default function WorkspaceScreen({
     if (changedFilesError) {
       showError("Could not load changed files", changedFilesError);
     }
+    if (hasOriginError) {
+      showError("Could not check origin", hasOriginError);
+    }
   }, [
     repositoryBranchesError,
     currentBranchesError,
     changedFilesError,
     showError,
+    hasOriginError,
   ]);
 
   return (
@@ -66,6 +73,7 @@ export default function WorkspaceScreen({
           selectedRepository={selectedRepository}
           currentBranch={currentBranch}
           repositoryBranches={repositoryBranches}
+          hasOrigin={hasOrigin}
         />
         <div className="flex min-h-0 flex-1">
           <ChangesPanel

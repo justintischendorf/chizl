@@ -1,20 +1,6 @@
 use crate::git::{git, git_raw};
+use crate::models::{Branch, ChangedFile};
 use std::path::Path;
-
-#[derive(serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Branch {
-    name: String,
-    upstream: Option<String>,
-    ahead: u32,
-    behind: u32,
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-pub struct ChangedFile {
-    path: String,
-    status: String,
-}
 
 fn parse_track(track: &str) -> (u32, u32) {
     let mut ahead = 0;
@@ -155,6 +141,84 @@ pub async fn commit_changes(
         let dir = Path::new(&path);
         if !dir.is_dir() {
             return Err(format!("No repository found under {path}"));
+        }
+
+        let has_ref = |name: &str| git(dir, &["rev-parse", "-q", "--verify", name]).is_ok();
+        let has_git_path = |name: &str| {
+            git(dir, &["rev-parse", "--git-path", name]).is_ok_and(|path| dir.join(path).exists())
+        };
+        let get_conflicts = || git(dir, &["diff", "--name-only", "--diff-filter=U"]);
+
+        let is_merging = has_ref("MERGE_HEAD");
+        let is_picking = has_ref("CHERRY_PICK_HEAD");
+        let is_reverting = has_ref("REVERT_HEAD");
+        let is_applying = has_git_path("rebase-apply/rebasing");
+        let is_rebasing = !is_picking
+            && !is_reverting
+            && has_git_path("rebase-merge")
+            && !has_git_path("rebase-merge/amend")
+            && (is_merging || has_git_path("rebase-merge/stopped-sha"));
+        let is_in_progress = is_merging || is_picking || is_reverting || is_applying || is_rebasing;
+
+        if is_in_progress || !get_conflicts()?.is_empty() {
+            if let Err(e) = git(dir, &["diff", "--check", "HEAD"])
+                && e.contains("leftover conflict marker")
+            {
+                return Err(format!("Resolve all conflicts first:\n{e}"));
+            }
+
+            let mut stage = vec!["update-index", "--add", "--remove", "--"];
+            stage.extend(to_be_committed.iter().map(|file| file.path.as_str()));
+            git(dir, &stage)?;
+        }
+
+        if is_in_progress {
+            if is_rebasing || is_applying {
+                let unstaged = git(dir, &["diff", "--name-only"])?;
+                if !unstaged.is_empty() {
+                    return Err(format!(
+                        "Select all changed files to continue the rebase:\n{unstaged}"
+                    ));
+                }
+            }
+
+            let has_staged = !git(dir, &["diff", "--cached", "--name-only"])?.is_empty();
+            if is_merging || has_staged {
+                let mut args = vec!["commit", "-m", &title, "-m", &description];
+                let author;
+                let date;
+                if is_applying || (is_rebasing && !is_merging) {
+                    let show = |format: &str| git(dir, &["show", "-s", format, "REBASE_HEAD"]);
+                    author = format!("--author={}", show("--format=%an <%ae>")?);
+                    date = format!("--date={}", show("--format=%aI")?);
+                    args.extend([author.as_str(), date.as_str()]);
+                }
+                git(dir, &args)?;
+            }
+
+            let sequence = if is_reverting {
+                "revert"
+            } else {
+                "cherry-pick"
+            };
+            let result = if is_rebasing {
+                git(dir, &["rebase", "--continue"])
+            } else if is_applying {
+                git(dir, &["rebase", "--skip"])
+            } else if (is_picking || is_reverting) && !has_staged {
+                git(dir, &[sequence, "--skip"])
+            } else if has_git_path("sequencer") {
+                git(dir, &[sequence, "--continue"])
+            } else {
+                Ok(String::new())
+            };
+
+            let conflicts = get_conflicts()?;
+            return if conflicts.is_empty() {
+                result
+            } else {
+                Ok(conflicts)
+            };
         }
 
         let mut args = vec![

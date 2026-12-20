@@ -15,7 +15,7 @@ export default function TitleBar() {
         type="button"
         aria-label="Settings"
         title="Settings"
-        size="icon-lg"
+        size="icon-sm"
         variant="ghost"
         className="text-muted-foreground"
       >

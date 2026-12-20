@@ -1,16 +1,6 @@
 version: 2
 
-# Tauri JS packages (@tauri-apps/*) and Rust crates (tauri, tauri-*) must stay
-# on the same major.minor release. A multi-ecosystem group bumps both sides in
-# one PR, so they never drift apart.
-multi-ecosystem-groups:
-  tauri:
-    schedule:
-      interval: weekly
-      day: monday
-
 updates:
-  # Frontend dependencies (package.json / bun.lock)
   - package-ecosystem: bun
     directory: /
     target-branch: develop
@@ -21,16 +11,12 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    multi-ecosystem-group: tauri
-    patterns: ["@tauri-apps/*"]
     groups:
-      # One PR for all other minor and patch updates, majors stay separate.
-      # Tauri is excluded: it belongs to the multi-ecosystem group above.
+      tauri:
+        patterns: ["@tauri-apps/*"]
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["@tauri-apps/*"]
 
-  # Rust dependencies (src-tauri/Cargo.toml / Cargo.lock)
   - package-ecosystem: cargo
     directory: /src-tauri
     target-branch: develop
@@ -41,14 +27,12 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    multi-ecosystem-group: tauri
-    patterns: ["tauri", "tauri-*"]
     groups:
+      tauri:
+        patterns: ["tauri", "tauri-*"]
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["tauri", "tauri-*"]
 
-  # Actions used in .github/workflows (actions/checkout, setup-bun, ...)
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
