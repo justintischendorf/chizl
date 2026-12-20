@@ -1,5 +1,5 @@
 use crate::git::git;
-use crate::templates::{GitIgnoreOption, LicenseOption};
+use crate::models::{GitIgnoreOption, LicenseOption};
 use chrono::Datelike;
 use std::path::Path;
 

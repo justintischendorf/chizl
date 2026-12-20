@@ -1,8 +1,8 @@
 mod commands;
 mod git;
-mod templates;
+mod models;
 
-use commands::{branch, folder, repository};
+use commands::{branch, repository};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,7 +11,6 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            folder::inspect_folder,
             repository::clone_repository_from_remote,
             repository::add_existing_repository,
             repository::initialize_new_repository,

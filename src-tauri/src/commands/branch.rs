@@ -1,20 +1,6 @@
 use crate::git::{git, git_raw};
+use crate::models::{Branch, ChangedFile};
 use std::path::Path;
-
-#[derive(serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Branch {
-    name: String,
-    upstream: Option<String>,
-    ahead: u32,
-    behind: u32,
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-pub struct ChangedFile {
-    path: String,
-    status: String,
-}
 
 fn parse_track(track: &str) -> (u32, u32) {
     let mut ahead = 0;
