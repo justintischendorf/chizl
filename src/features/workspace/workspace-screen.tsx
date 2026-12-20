@@ -12,7 +12,7 @@ import { RepositoryProps } from "../../lib/repositories";
 import ChangesPanel from "./changes/changes-panel";
 import EditedPanel from "./changes/edited-panel";
 import WorkspaceHeader from "./workspace-header";
-import { WorkspaceSidebar } from "./workspace-sidebar";
+import WorkspaceSidebar from "./workspace-sidebar";
 
 export default function WorkspaceScreen({
   repositories,

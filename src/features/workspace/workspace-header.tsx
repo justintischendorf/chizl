@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { OpenInEditor } from "../../components/icons";
-import NewBranchDialog from "../../components/new-branch-dialog";
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import {
@@ -26,6 +25,7 @@ import {
   publishBranch,
   switchCurrentBranch,
 } from "../../lib/tauri";
+import NewBranchDialog from "./new-branch-dialog";
 
 type WorkspaceHeaderProps = {
   selectedRepository: RepositoryProps;

@@ -8,7 +8,7 @@ export const repositoriesQueryFn = async () => {
   return await getRepositories();
 };
 
-export function useRepositories() {
+export default function useRepositories() {
   return useQuery({
     queryKey: repositoriesQueryKey,
     queryFn: repositoriesQueryFn,

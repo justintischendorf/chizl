@@ -88,6 +88,7 @@ export default function CreateNewRepositoryDialog({
   const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
     null,
   );
+  const targetPath: string = `${normalizePath(path.trim())}/${name.trim()}`;
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -120,7 +121,7 @@ export default function CreateNewRepositoryDialog({
 
   async function handleCreate() {
     const isAlreadyAdded = repositories.some(
-      (repo) => normalizePath(repo.path) === normalizePath(`${path}/${name}`),
+      (repo) => normalizePath(repo.path) === targetPath,
     );
 
     if (isAlreadyAdded) {
@@ -135,20 +136,18 @@ export default function CreateNewRepositoryDialog({
     try {
       setIsCreating(true);
       const createdPath = await initializeNewRepository(
-        path,
-        name,
+        path.trim(),
+        name.trim(),
         gitIgnoreOption,
         licenseOption,
         isWithReadme,
       );
-      await addRepository({ path: createdPath, name });
+      await addRepository({ path: createdPath, name: name.trim() });
       await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-      handleOpenChange(false);
     } catch (e) {
-      handleOpenChange(false);
       showError("Failed to create new repository", e);
     } finally {
-      setIsCreating(false);
+      handleOpenChange(false);
     }
   }
 
@@ -169,7 +168,13 @@ export default function CreateNewRepositoryDialog({
           </div>
         </DialogHeader>
         <Separator />
-        <div className="flex flex-col gap-5">
+        <form
+          className="flex flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleCreate();
+          }}
+        >
           <div className="flex flex-col gap-1">
             <Label htmlFor="repository-name">Repository Name</Label>
             <Input
@@ -194,6 +199,7 @@ export default function CreateNewRepositoryDialog({
                 }}
                 placeholder="/path/to/projects"
                 className="flex-10"
+                aria-invalid={path !== "" && !isAbsolutePath(path)}
                 aria-describedby="create-path-hint"
               />
               <Button
@@ -213,7 +219,10 @@ export default function CreateNewRepositoryDialog({
             {path !== "" && !isAbsolutePath(path) && (
               <div className="flex items-center gap-1">
                 <CircleExclamationPoint className="size-3 text-destructive" />
-                <span className="text-xs text-destructive">
+                <span
+                  id="create-path-hint"
+                  className="text-xs text-destructive"
+                >
                   Please enter an absolute path, e.g. /Users/you/projects.
                 </span>
               </div>
@@ -227,9 +236,7 @@ export default function CreateNewRepositoryDialog({
                 >
                   Will be created at{" "}
                   <span className="text-foreground">
-                    {name
-                      ? `${normalizePath(path)}/${name}`
-                      : normalizePath(path)}
+                    {name.trim() ? targetPath : normalizePath(path.trim())}
                   </span>
                   .
                 </span>
@@ -318,6 +325,7 @@ export default function CreateNewRepositoryDialog({
               aria-label="Cancel"
               title="Cancel"
               variant={"outline"}
+              size={"sm"}
               onClick={(e) => {
                 e.preventDefault();
                 handleOpenChange(false);
@@ -326,15 +334,14 @@ export default function CreateNewRepositoryDialog({
               Cancel
             </Button>
             <Button
-              type="button"
+              type="submit"
               aria-label="Create repository"
               title="Create repository"
-              disabled={isCreating || !isAbsolutePath(path) || name === ""}
+              disabled={
+                isCreating || !isAbsolutePath(path) || name.trim() === ""
+              }
               aria-busy={isCreating}
-              onClick={(e) => {
-                e.preventDefault();
-                handleCreate();
-              }}
+              size={"sm"}
               className={
                 isCreating ? "disabled:opacity-100" : "text-foreground"
               }
@@ -346,7 +353,7 @@ export default function CreateNewRepositoryDialog({
               )}
             </Button>
           </div>
-        </div>
+        </form>
       </DialogContent>
       {errorDialog}
     </Dialog>

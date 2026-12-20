@@ -7,9 +7,9 @@ import { SidebarProvider } from "./components/ui/sidebar";
 import WelcomeScreen from "./features/welcome/welcome-screen";
 import WorkspaceScreen from "./features/workspace/workspace-screen";
 import useErrorToast from "./hooks/use-error-toast";
-import { useRepositories } from "./hooks/use-repositories";
+import useRepositories from "./hooks/use-repositories";
 
-function App() {
+export default function App() {
   const { showError, errorDialog } = useErrorToast();
 
   const {
@@ -41,5 +41,3 @@ function App() {
     </>
   );
 }
-
-export default App;

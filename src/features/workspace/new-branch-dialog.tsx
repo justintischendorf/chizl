@@ -1,23 +1,23 @@
 import { GitBranch } from "lucide-react";
 import { useState } from "react";
 
-import useErrorToast from "../hooks/use-error-toast";
-import { refreshBranches } from "../lib/refresh-branches";
-import { RepositoryProps } from "../lib/repositories";
-import { createNewBranch } from "../lib/tauri";
-import { BouncingDots } from "./ui/bouncing-dots";
-import Button from "./ui/button";
+import { BouncingDots } from "../../components/ui/bouncing-dots";
+import Button from "../../components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "./ui/dialog";
-import Input from "./ui/input";
-import { Label } from "./ui/label";
-import { Separator } from "./ui/separator";
-import { toast } from "./ui/toast";
+} from "../../components/ui/dialog";
+import Input from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Separator } from "../../components/ui/separator";
+import { toast } from "../../components/ui/toast";
+import useErrorToast from "../../hooks/use-error-toast";
+import { refreshBranches } from "../../lib/refresh-branches";
+import { RepositoryProps } from "../../lib/repositories";
+import { createNewBranch } from "../../lib/tauri";
 
 type NewBranchProps = {
   open: boolean;
@@ -67,12 +67,10 @@ export default function NewBranchDialog({
       setIsCreating(true);
       await createNewBranch(name.trim(), selectedRepository.path);
       await refreshBranches(selectedRepository.path);
-      handleOpenChange(false);
     } catch (e) {
-      handleOpenChange(false);
       showError("Failed to create new branch", e);
     } finally {
-      setIsCreating(false);
+      handleOpenChange(false);
     }
   }
 
@@ -90,54 +88,55 @@ export default function NewBranchDialog({
         </DialogHeader>
         <Separator />
         <form
-          className="flex flex-col gap-1"
+          className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void handleCreate();
+            handleCreate();
           }}
         >
-          <Label htmlFor="new-branch-name">Name</Label>
-          <Input
-            required
-            autoFocus
-            id="new-branch-name"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-            }}
-            placeholder="feat/my-next-feature"
-            aria-describedby="new-branch-name-hint"
-          />
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="new-branch-name">Name</Label>
+            <Input
+              required
+              autoFocus
+              id="new-branch-name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+              }}
+              placeholder="feat/my-next-feature"
+            />
+          </div>
+          <Separator />
+          <div className="flex w-full justify-end gap-2">
+            <Button
+              type="button"
+              aria-label="Cancel"
+              title="Cancel"
+              variant={"outline"}
+              size={"sm"}
+              onClick={(e) => {
+                e.preventDefault();
+                handleOpenChange(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              aria-label="Create branch"
+              title="Create branch"
+              disabled={isCreating || name.trim() === ""}
+              aria-busy={isCreating}
+              size={"sm"}
+              className={
+                isCreating ? "disabled:opacity-100" : "text-foreground"
+              }
+            >
+              {isCreating ? <BouncingDots className="w-8" /> : "Create branch"}
+            </Button>
+          </div>
         </form>
-        <Separator />
-        <div className="flex w-full justify-end gap-2">
-          <Button
-            type="button"
-            aria-label="Cancel"
-            title="Cancel"
-            variant={"outline"}
-            onClick={(e) => {
-              e.preventDefault();
-              handleOpenChange(false);
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            aria-label="Create branch"
-            title="Create branch"
-            disabled={isCreating || name.trim() === ""}
-            aria-busy={isCreating}
-            onClick={(e) => {
-              e.preventDefault();
-              handleCreate();
-            }}
-            className={isCreating ? "disabled:opacity-100" : "text-foreground"}
-          >
-            {isCreating ? <BouncingDots className="w-8" /> : "Create branch"}
-          </Button>
-        </div>
       </DialogContent>
       {errorDialog}
     </Dialog>

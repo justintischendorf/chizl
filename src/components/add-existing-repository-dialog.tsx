@@ -43,7 +43,7 @@ export default function AddExistingRepositoryDialog({
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [path, setPath] = useState<string>("");
-  const name: string = getBaseName(path);
+  const name: string = getBaseName(path.trim());
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -73,7 +73,7 @@ export default function AddExistingRepositoryDialog({
 
   async function handleAdd() {
     const isAlreadyAdded = repositories.some(
-      (repo) => normalizePath(repo.path) === normalizePath(path),
+      (repo) => normalizePath(repo.path) === normalizePath(path.trim()),
     );
 
     if (isAlreadyAdded) {
@@ -87,15 +87,13 @@ export default function AddExistingRepositoryDialog({
 
     try {
       setIsAdding(true);
-      const addedPath = await addExistingRepository(path);
+      const addedPath = await addExistingRepository(path.trim());
       await addRepository({ path: addedPath, name: getBaseName(addedPath) });
       await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-      handleOpenChange(false);
     } catch (e) {
-      handleOpenChange(false);
       showError("Failed to add repository", e);
     } finally {
-      setIsAdding(false);
+      handleOpenChange(false);
     }
   }
 
@@ -134,86 +132,101 @@ export default function AddExistingRepositoryDialog({
             </div>
           </DialogHeader>
           <Separator />
-          <div
-            className={cn(
-              "flex h-20 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted text-xs",
-              isDragging && "border-primary bg-primary-subdued/20",
-            )}
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAdd();
+            }}
           >
-            <FolderUp className="size-5 text-muted-foreground" />
-            <p>
-              Drop a folder here or{" "}
+            <div
+              className={cn(
+                "flex h-20 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-muted-foreground/30 bg-muted text-xs",
+                isDragging && "border-primary bg-primary-subdued/20",
+              )}
+            >
+              <FolderUp className="size-5 text-muted-foreground" />
+              <p>
+                Drop a folder here or{" "}
+                <Button
+                  type="button"
+                  aria-label="Choose repository"
+                  title="Choose repository"
+                  variant={"link"}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleFilePick();
+                  }}
+                  className="h-auto p-0 align-baseline text-xs text-primary-emphasis"
+                >
+                  choose one
+                </Button>
+              </p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="new-repository-path">Add from</Label>
+              <Input
+                required
+                id="new-repository-path"
+                value={path}
+                onChange={(e) => {
+                  setPath(e.target.value);
+                }}
+                placeholder="/path/to/repository"
+                aria-invalid={path !== "" && !isAbsolutePath(path)}
+                aria-describedby="new-repository-path-hint"
+              />
+              {path !== "" && !isAbsolutePath(path) && (
+                <p
+                  id="new-repository-path-hint"
+                  className="text-xs text-destructive"
+                >
+                  Please enter an absolute path, e.g. /Users/you/projects.
+                </p>
+              )}
+              {isAbsolutePath(path) && (
+                <div className="flex items-start gap-1 contain-inline-size">
+                  <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
+                  <span
+                    id="new-repository-path-hint"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Your repository name will be{" "}
+                    <span className="text-foreground">{name}</span>.
+                  </span>
+                </div>
+              )}
+            </div>
+            <Separator />
+            <div className="flex w-full justify-end gap-2">
               <Button
                 type="button"
-                aria-label="Choose repository"
-                title="Choose repository"
-                variant={"link"}
+                aria-label="Cancel"
+                title="Cancel"
+                variant={"outline"}
+                size={"sm"}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleFilePick();
+                  handleOpenChange(false);
                 }}
-                className="h-auto p-0 align-baseline text-xs text-primary-emphasis"
               >
-                choose one
+                Cancel
               </Button>
-            </p>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="repository-path">Add from</Label>
-            <Input
-              required
-              id="new-repository-path"
-              value={path}
-              onChange={(e) => {
-                setPath(e.target.value);
-              }}
-              placeholder="/path/to/repository"
-              aria-describedby="new-repository-path-hint"
-            />
-            {path !== "" && !isAbsolutePath(path) && (
-              <p className="text-xs text-destructive">
-                Please enter an absolute path, e.g. /Users/you/projects.
-              </p>
-            )}
-            {isAbsolutePath(path) && (
-              <div className="flex items-start gap-1 contain-inline-size">
-                <Info className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">
-                  Your repository name will be{" "}
-                  <span className="text-foreground">{name}</span>.
-                </span>
-              </div>
-            )}
-          </div>
-          <Separator />
-          <div className="flex w-full justify-end gap-2">
-            <Button
-              type="button"
-              aria-label="Cancel"
-              title="Cancel"
-              variant={"outline"}
-              onClick={(e) => {
-                e.preventDefault();
-                handleOpenChange(false);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              aria-label="Add repository"
-              title="Add repository"
-              disabled={isAdding || !isAbsolutePath(path)}
-              aria-busy={isAdding}
-              onClick={(e) => {
-                e.preventDefault();
-                handleAdd();
-              }}
-              className={isAdding ? "disabled:opacity-100" : "text-foreground"}
-            >
-              {isAdding ? <BouncingDots className="w-8" /> : "Add repository"}
-            </Button>
-          </div>
+              <Button
+                type="submit"
+                aria-label="Add repository"
+                title="Add repository"
+                size={"sm"}
+                disabled={isAdding || !isAbsolutePath(path)}
+                aria-busy={isAdding}
+                className={
+                  isAdding ? "disabled:opacity-100" : "text-foreground"
+                }
+              >
+                {isAdding ? <BouncingDots className="w-8" /> : "Add repository"}
+              </Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
       {errorDialog}
