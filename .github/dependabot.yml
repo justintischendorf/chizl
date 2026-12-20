@@ -1,11 +1,5 @@
 version: 2
 
-multi-ecosystem-groups:
-  tauri:
-    schedule:
-      interval: weekly
-      day: monday
-
 updates:
   - package-ecosystem: bun
     directory: /
@@ -17,12 +11,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    multi-ecosystem-group: tauri
-    patterns: ["@tauri-apps/*"]
     groups:
+      tauri:
+        patterns: ["@tauri-apps/*"]
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["@tauri-apps/*"]
 
   - package-ecosystem: cargo
     directory: /src-tauri
@@ -34,12 +27,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    multi-ecosystem-group: tauri
-    patterns: ["tauri", "tauri-*"]
     groups:
+      tauri:
+        patterns: ["tauri", "tauri-*"]
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["tauri", "tauri-*"]
 
   - package-ecosystem: github-actions
     directory: /
