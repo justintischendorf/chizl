@@ -1,5 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, GitBranch, RefreshCw } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CloudUpload,
+  GitBranch,
+  RefreshCw,
+} from "lucide-react";
 import { useState } from "react";
 
 import { OpenInEditor } from "../../components/icons";
@@ -26,6 +32,7 @@ import {
   switchCurrentBranch,
 } from "../../lib/tauri";
 import NewBranchDialog from "./new-branch-dialog";
+import PublishRepositoryDialog from "./publish-repository-dialog";
 
 type WorkspaceHeaderProps = {
   selectedRepository: RepositoryProps;
@@ -43,6 +50,8 @@ export default function WorkspaceHeader({
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
+  const [isPublishRepositoryDialogOpen, setIsPublishRepositoryDialogOpen] =
+    useState(false);
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -105,6 +114,9 @@ export default function WorkspaceHeader({
               disabled={isSwitching}
               render={
                 <Button
+                  type="button"
+                  aria-label={`Switch branch, current: ${currentBranch?.name ?? "none"}`}
+                  title="Switch branch"
                   variant={"outline"}
                   size={"sm"}
                   className="w-60 justify-start"
@@ -121,6 +133,7 @@ export default function WorkspaceHeader({
             <ComboboxContent>
               <ComboboxInput
                 showTrigger={false}
+                aria-label="Search branches"
                 placeholder="Search branches"
               />
               <ComboboxEmpty>No branches found.</ComboboxEmpty>
@@ -169,10 +182,14 @@ export default function WorkspaceHeader({
               type="button"
               aria-label="Publish repository"
               title="Publish repository"
-              variant={"outline"}
               size={"sm"}
+              onClick={(e) => {
+                e.preventDefault();
+                setIsPublishRepositoryDialogOpen(true);
+              }}
             >
-              Publish repository
+              <span>Publish repository</span>
+              <CloudUpload className="shrink-0" />
             </Button>
           )}
           {hasOrigin && (
@@ -184,6 +201,7 @@ export default function WorkspaceHeader({
                 variant={"outline"}
                 size={"sm"}
                 disabled={isFetching}
+                aria-busy={isFetching}
                 onClick={(e) => {
                   e.preventDefault();
                   handleFetchOrigin();
@@ -198,29 +216,15 @@ export default function WorkspaceHeader({
                   </>
                 )}
               </Button>
-              <Button
-                type="button"
-                aria-label="Pull"
-                title="Pull"
-                disabled={
-                  !currentBranch?.upstream || currentBranch.behind === 0
-                }
-                variant={"outline"}
-                size={"sm"}
-              >
-                <ArrowDown />
-                <span className="text-xxs">
-                  Pull{currentBranch?.behind ? ` ${currentBranch.behind}` : ""}
-                </span>
-              </Button>
               {!currentBranch?.upstream ? (
                 <Button
                   type="button"
-                  aria-label="Publish"
-                  title="Publish"
+                  aria-label="Publish branch"
+                  title="Publish branch"
                   variant={"default"}
                   size={"sm"}
                   disabled={isPublishing || !currentBranch}
+                  aria-busy={isPublishing}
                   onClick={(e) => {
                     e.preventDefault();
                     handlePublishBranch();
@@ -230,26 +234,52 @@ export default function WorkspaceHeader({
                     <BouncingDots className="w-6" />
                   ) : (
                     <>
-                      <ArrowUp />
-                      <span className="text-xxs">Publish</span>
+                      <span className="text-xxs">Publish branch</span>
+                      <CloudUpload className="shrink-0" />
                     </>
                   )}
                 </Button>
               ) : (
-                <Button
-                  type="button"
-                  aria-label="Push"
-                  title="Push"
-                  disabled={currentBranch.ahead === 0}
-                  variant={"default"}
-                  size={"sm"}
-                >
-                  <ArrowUp />
-                  <span className="text-xxs">
-                    Push
-                    {currentBranch.ahead > 0 ? ` ${currentBranch.ahead}` : ""}
-                  </span>
-                </Button>
+                <>
+                  <Button
+                    type="button"
+                    aria-label={
+                      currentBranch.behind > 0
+                        ? `Pull ${currentBranch.behind}`
+                        : "Pull"
+                    }
+                    title="Pull"
+                    disabled={currentBranch.behind === 0}
+                    variant={"outline"}
+                    size={"sm"}
+                  >
+                    <ArrowDown />
+                    <span className="text-xxs">
+                      Pull
+                      {currentBranch.behind > 0
+                        ? ` ${currentBranch.behind}`
+                        : ""}
+                    </span>
+                  </Button>
+                  <Button
+                    type="button"
+                    aria-label={
+                      currentBranch.ahead > 0
+                        ? `Push ${currentBranch.ahead}`
+                        : "Push"
+                    }
+                    title="Push"
+                    disabled={currentBranch.ahead === 0}
+                    variant={"default"}
+                    size={"sm"}
+                  >
+                    <ArrowUp />
+                    <span className="text-xxs">
+                      Push
+                      {currentBranch.ahead > 0 ? ` ${currentBranch.ahead}` : ""}
+                    </span>
+                  </Button>
+                </>
               )}
             </>
           )}
@@ -260,6 +290,11 @@ export default function WorkspaceHeader({
         onOpenChange={setIsNewBranchDialogOpen}
         selectedRepository={selectedRepository}
         repositoryBranches={repositoryBranches}
+      />
+      <PublishRepositoryDialog
+        open={isPublishRepositoryDialogOpen}
+        onOpenChange={setIsPublishRepositoryDialogOpen}
+        selectedRepository={selectedRepository}
       />
       {errorDialog}
     </>

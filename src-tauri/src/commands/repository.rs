@@ -144,3 +144,16 @@ pub async fn check_remote(path: String) -> Result<String, String> {
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn publish_repository(path: String, remote_url: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = absolute_dir(&path)?;
+        if !dir.is_dir() {
+            return Err("No folder found at this path".into());
+        }
+        git(dir, &["remote", "add", "origin", &remote_url])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
