@@ -69,7 +69,9 @@ export default function PublishRepositoryDialog({
             <CloudUpload className="size-5 shrink-0 text-primary-emphasis" />
           </span>
           <div className="flex flex-col gap-1">
-            <DialogTitle>Publish {selectedRepository.name}</DialogTitle>
+            <DialogTitle className="max-w-75 truncate">
+              Publish {selectedRepository.name}
+            </DialogTitle>
             <DialogDescription>
               Connect it to GitHub, GitLab or any other Git server.
             </DialogDescription>

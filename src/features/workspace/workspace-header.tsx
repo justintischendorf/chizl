@@ -129,7 +129,9 @@ export default function WorkspaceHeader({
         <div className="flex items-center gap-1">
           <SidebarTrigger className="text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <span className="text-xs">{selectedRepository.name}</span>
+            <span className="max-w-25 truncate text-xs">
+              {selectedRepository.name}
+            </span>
             <span className="text-xs text-muted-foreground/50">/</span>
           </div>
           <Combobox
