@@ -5,7 +5,6 @@ import AddExistingRepositoryDialog from "../../components/add-existing-repositor
 import CreateNewRepositoryDialog from "../../components/create-new-repository-dialog";
 import Button from "../../components/ui/button";
 import { Separator } from "../../components/ui/separator";
-import { WanderingEyes } from "../../components/ui/wandering-eyes";
 import { RepositoryProps } from "../../lib/repositories";
 import CloneRepositoryForm from "./clone-repository-form";
 
@@ -20,13 +19,12 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
     useState(false);
 
   return (
-    <main className="flex min-h-[calc(100vh-3.25rem)] w-screen items-center justify-center overflow-hidden p-10 lg:p-15">
-      <div className="relative flex flex-row items-center justify-center">
+    <main className="flex min-h-[calc(100vh-3.25rem)] w-screen items-center overflow-hidden p-10 lg:p-15">
+      <div className="relative flex flex-row">
         <div className="relative flex-2 pr-5">
           <h1 className="flex flex-col text-4xl font-bold">
             <span className="flex items-center gap-3 text-foreground">
               Let's carve out
-              <WanderingEyes className="h-10 [--duration:16s]" />
             </span>
             <span className="text-primary-emphasis">
               your first repository.

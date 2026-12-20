@@ -69,6 +69,7 @@ export default function ChangesPanel({
             <div className="flex items-center gap-2">
               <Checkbox
                 id="select-all"
+                aria-label="Select all files"
                 checked={selectAll}
                 onCheckedChange={handleSelectAll}
               />
@@ -83,6 +84,7 @@ export default function ChangesPanel({
                 <div className="flex items-center gap-2">
                   <Checkbox
                     id={file.path}
+                    aria-label={`Select ${file.path}`}
                     checked={toBeCommitted.includes(file)}
                     onCheckedChange={(checked) =>
                       handleSelectRow(file, checked === true)

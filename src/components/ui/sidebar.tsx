@@ -211,6 +211,9 @@ function SidebarTrigger({
 
   return (
     <Button
+      type="button"
+      aria-label="Toggle sidebar"
+      title="Toggle sidebar"
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"

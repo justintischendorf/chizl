@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 import { BouncingDots } from "../../../components/ui/bouncing-dots";
@@ -55,6 +55,7 @@ export default function CommitForm({
       <Input
         required
         id="commit-title"
+        aria-label="Commit summary"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Summary (required)"
@@ -62,6 +63,7 @@ export default function CommitForm({
       />
       <Textarea
         id="commit-description"
+        aria-label="Commit description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Description"
@@ -83,6 +85,7 @@ export default function CommitForm({
           disabled={
             title.trim() === "" || toBeCommitted.length === 0 || isCommitting
           }
+          aria-busy={isCommitting}
           onClick={(e) => {
             e.preventDefault();
             handleCommit();
@@ -91,10 +94,7 @@ export default function CommitForm({
           {isCommitting ? (
             <BouncingDots className="w-6" />
           ) : (
-            <div className="flex items-center gap-1">
-              <span>Commit</span>
-              <ArrowUp />
-            </div>
+            <span>Commit</span>
           )}
         </Button>
       </div>
