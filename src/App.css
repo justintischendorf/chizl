@@ -84,9 +84,13 @@
   --font-heading: var(--font-sans);
 }
 
+:root {
+  --app-background-image: url("./assets/space-background.svg");
+}
+
 body {
   @apply bg-background font-sans text-foreground;
-  background-image: url("./assets/space-background.svg");
+  background-image: var(--app-background-image);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
