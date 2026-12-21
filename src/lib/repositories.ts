@@ -46,6 +46,8 @@ export async function addRepository({
   await store.save();
 }
 
+const isMac = navigator.userAgent.includes("Mac");
+
 export async function openInEditor(path: string): Promise<void> {
-  await openPath(path, "Visual Studio Code");
+  await openPath(path, isMac ? "Visual Studio Code" : "code");
 }

@@ -55,7 +55,7 @@ export default function WorkspaceSidebar({
   const [isCloneRepositoryOpen, setIsCloneRepositoryOpen] = useState(false);
 
   return (
-    <Sidebar className="top-13 h-[calc(100svh-3.25rem)]">
+    <Sidebar>
       <SidebarHeader className="h-12 shrink-0 justify-center">
         <SidebarMenu className="flex flex-row">
           <SidebarMenuItem className="flex w-full items-center justify-between">
