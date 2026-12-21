@@ -13,6 +13,7 @@
     "windows": [
       {
         "title": "Chizl",
+        "hiddenTitle": true,
         "width": 950,
         "height": 600,
         "minWidth": 950,
