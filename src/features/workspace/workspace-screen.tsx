@@ -23,25 +23,27 @@ export default function WorkspaceScreen({
   const [selectedPath, setSelectedPath] = useState(repositories[0]?.path);
   const selectedRepository =
     repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
+  const repositoryPath = selectedRepository?.path;
 
   const { showError, errorDialog } = useErrorToast();
 
   const { data: currentBranch, error: currentBranchError } =
-    useCurrentBranch(selectedPath);
+    useCurrentBranch(repositoryPath);
 
   const { data: repositoryBranches, error: repositoryBranchesError } =
-    useRepositoryBranches(selectedPath);
+    useRepositoryBranches(repositoryPath);
 
   const { data: currentBranches, error: currentBranchesError } =
     useCurrentBranches(repositories);
 
   const { data: changedFiles, error: changedFilesError } =
-    useChangedFiles(selectedPath);
+    useChangedFiles(repositoryPath);
 
-  const { data: hasOrigin, error: hasOriginError } = useHasOrigin(selectedPath);
+  const { data: hasOrigin, error: hasOriginError } =
+    useHasOrigin(repositoryPath);
 
   const { data: stashedFiles, error: stashError } = useStash(
-    selectedPath,
+    repositoryPath,
     currentBranch?.name,
   );
 
