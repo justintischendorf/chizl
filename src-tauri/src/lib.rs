@@ -33,6 +33,7 @@ pub fn run() {
             branch::restore_stash,
             branch::discard_changes,
             branch::discard_stash,
+            branch::rename_branch,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

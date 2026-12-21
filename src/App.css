@@ -26,11 +26,6 @@
   --color-primary: #6555a8;
   --color-primary-foreground: #faf7ff;
   --color-primary-emphasis: #a69be1;
-  --color-primary-subdued: color-mix(
-    in srgb,
-    var(--color-primary) 25%,
-    var(--color-background)
-  );
 
   --color-secondary: #7866bc;
   --color-secondary-foreground: #ffffff;
@@ -61,21 +56,27 @@
   --color-sidebar-border: var(--color-border);
   --color-sidebar-ring: var(--color-ring);
 
+  --color-primary-subdued: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    var(--color-background)
+  );
+
   --color-destructive-subdued: color-mix(
     in srgb,
-    var(--color-destructive) 10%,
+    var(--color-destructive) 15%,
     var(--color-background)
   );
 
   --color-warning-subdued: color-mix(
     in srgb,
-    var(--color-warning) 10%,
+    var(--color-warning) 15%,
     var(--color-background)
   );
 
   --color-positive-subdued: color-mix(
     in srgb,
-    var(--color-positive) 10%,
+    var(--color-positive) 15%,
     var(--color-background)
   );
 

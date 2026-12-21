@@ -515,3 +515,17 @@ pub async fn discard_stash(path: String, branch: String) -> Result<String, Strin
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn rename_branch(path: String, branch: String, name: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        git(dir, &["branch", "-m", &branch, &name])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

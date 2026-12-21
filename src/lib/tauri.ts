@@ -161,3 +161,11 @@ export function discardChanges(path: string): Promise<string> {
 export function discardStash(path: string, branch: string): Promise<string> {
   return invoke<string>("discard_stash", { path, branch });
 }
+
+export function renameBranch(
+  path: string,
+  branch: string,
+  name: string,
+): Promise<string> {
+  return invoke<string>("rename_branch", { path, branch, name });
+}
