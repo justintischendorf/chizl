@@ -153,3 +153,11 @@ export function restoreStash(path: string, branch: string): Promise<string> {
 export function getStash(path: string, branch: string): Promise<StashedFile[]> {
   return invoke<StashedFile[]>("get_stash", { path, branch });
 }
+
+export function discardChanges(path: string): Promise<string> {
+  return invoke<string>("discard_changes", { path });
+}
+
+export function discardStash(path: string, branch: string): Promise<string> {
+  return invoke<string>("discard_stash", { path, branch });
+}

@@ -467,3 +467,51 @@ pub async fn restore_stash(path: String, branch: String) -> Result<String, Strin
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn discard_changes(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        if git(dir, &["rev-parse", "-q", "--verify", "HEAD"]).is_ok() {
+            git(dir, &["reset", "--hard", "-q", "HEAD"])?;
+        } else {
+            git(
+                dir,
+                &["rm", "-r", "-q", "--cached", "--ignore-unmatch", "."],
+            )?;
+        }
+        git(dir, &["clean", "-f", "-d", "-q"])?;
+        Ok(String::new())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn discard_stash(path: String, branch: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let marker = format!(": chizl:{branch}");
+        let stashes = git(dir, &["stash", "list", "--format=%gd\t%s"])?;
+        let Some((stash, _)) = stashes
+            .lines()
+            .filter_map(|line| line.split_once('\t'))
+            .find(|(_, subject)| subject.ends_with(&marker))
+        else {
+            return Err(format!("No stashed changes found for {branch}"));
+        };
+
+        git(dir, &["stash", "drop", "-q", stash])?;
+        Ok(String::new())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
