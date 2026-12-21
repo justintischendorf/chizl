@@ -28,6 +28,9 @@ pub fn run() {
             branch::push_changes,
             branch::switch_branch_bring_changes,
             branch::switch_branch_leave_changes,
+            branch::stash_changes,
+            branch::get_stash,
+            branch::restore_stash,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -8,6 +8,7 @@ import useCurrentBranches from "../../hooks/use-current-branches";
 import useErrorToast from "../../hooks/use-error-toast";
 import useHasOrigin from "../../hooks/use-has-origin";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
+import useStash from "../../hooks/use-stash";
 import { RepositoryProps } from "../../lib/repositories";
 import ChangesPanel from "./changes/changes-panel";
 import EditedPanel from "./changes/edited-panel";
@@ -39,6 +40,11 @@ export default function WorkspaceScreen({
 
   const { data: hasOrigin, error: hasOriginError } = useHasOrigin(selectedPath);
 
+  const { data: stashedFiles, error: stashError } = useStash(
+    selectedPath,
+    currentBranch?.name,
+  );
+
   useEffect(() => {
     if (currentBranchError) {
       showError("Could not load branches", repositoryBranchesError);
@@ -55,6 +61,9 @@ export default function WorkspaceScreen({
     if (hasOriginError) {
       showError("Could not check origin", hasOriginError);
     }
+    if (stashError) {
+      showError("Could not load stash", stashError);
+    }
   }, [
     currentBranchError,
     repositoryBranchesError,
@@ -62,6 +71,7 @@ export default function WorkspaceScreen({
     changedFilesError,
     showError,
     hasOriginError,
+    stashError,
   ]);
 
   return (
@@ -85,6 +95,7 @@ export default function WorkspaceScreen({
             selectedRepository={selectedRepository}
             currentBranch={currentBranch}
             changedFiles={changedFiles}
+            stashedFiles={stashedFiles}
           />
           <Separator orientation="vertical" className="w-px bg-border" />
           <EditedPanel />

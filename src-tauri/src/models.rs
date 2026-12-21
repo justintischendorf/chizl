@@ -37,3 +37,9 @@ pub(crate) struct ChangedFile {
     pub(crate) path: String,
     pub(crate) status: String,
 }
+
+#[derive(serde::Serialize)]
+pub(crate) struct StashedFile {
+    pub(crate) path: String,
+    pub(crate) status: String,
+}
