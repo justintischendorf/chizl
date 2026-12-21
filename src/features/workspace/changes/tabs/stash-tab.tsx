@@ -77,12 +77,12 @@ export default function StashTab({
               {stashedFiles.length === 1 ? "file" : "files"} stashed
               {currentBranch && <> on {currentBranch.name}</>}
             </span>
-            <div className="flex shrink-0 gap-1">
+            <div className="flex">
               <Button
                 type="button"
                 aria-label={"Discard all changes"}
                 title={"Discard all changes"}
-                variant={"destructive"}
+                variant={"ghost"}
                 disabled={isRestoring || isDiscarding || !currentBranch}
                 aria-busy={isDiscarding}
                 size={"xs"}
@@ -90,7 +90,11 @@ export default function StashTab({
                   e.preventDefault();
                   setAlertDialogOpen(true);
                 }}
-                className={isDiscarding ? "disabled:opacity-100" : ""}
+                className={
+                  isDiscarding
+                    ? "disabled:opacity-100"
+                    : "text-destructive/80 hover:text-destructive"
+                }
               >
                 {isDiscarding ? (
                   <BouncingDots className="w-2.5 lg:w-6" />
@@ -105,7 +109,7 @@ export default function StashTab({
                 type="button"
                 aria-label={"Restore changes"}
                 title={"Restore changes"}
-                variant={"outline"}
+                variant={"ghost"}
                 disabled={isRestoring || isDiscarding || !currentBranch}
                 aria-busy={isRestoring}
                 size={"xs"}
@@ -113,7 +117,9 @@ export default function StashTab({
                   e.preventDefault();
                   if (currentBranch) restore(currentBranch.name);
                 }}
-                className={isRestoring ? "disabled:opacity-100" : ""}
+                className={
+                  isRestoring ? "disabled:opacity-100" : "text-muted-foreground"
+                }
               >
                 {isRestoring ? (
                   <BouncingDots className="w-2.5 lg:w-6" />
