@@ -20,10 +20,13 @@ export default function WorkspaceScreen({
   repositories: RepositoryProps[];
 }) {
   const [selectedPath, setSelectedPath] = useState(repositories[0]?.path);
+  const selectedRepository =
+    repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
 
   const { showError, errorDialog } = useErrorToast();
 
-  const { data: currentBranch } = useCurrentBranch(selectedPath);
+  const { data: currentBranch, error: currentBranchError } =
+    useCurrentBranch(selectedPath);
 
   const { data: repositoryBranches, error: repositoryBranchesError } =
     useRepositoryBranches(selectedPath);
@@ -36,10 +39,10 @@ export default function WorkspaceScreen({
 
   const { data: hasOrigin, error: hasOriginError } = useHasOrigin(selectedPath);
 
-  const selectedRepository =
-    repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
-
   useEffect(() => {
+    if (currentBranchError) {
+      showError("Could not load branches", repositoryBranchesError);
+    }
     if (repositoryBranchesError) {
       showError("Could not load branches", repositoryBranchesError);
     }
@@ -53,6 +56,7 @@ export default function WorkspaceScreen({
       showError("Could not check origin", hasOriginError);
     }
   }, [
+    currentBranchError,
     repositoryBranchesError,
     currentBranchesError,
     changedFilesError,
@@ -72,6 +76,7 @@ export default function WorkspaceScreen({
         <WorkspaceHeader
           selectedRepository={selectedRepository}
           currentBranch={currentBranch}
+          changedFiles={changedFiles}
           repositoryBranches={repositoryBranches}
           hasOrigin={hasOrigin}
         />
