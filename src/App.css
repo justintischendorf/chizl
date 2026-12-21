@@ -51,6 +51,16 @@
 
   --color-ring: #ae84f5;
 
+  --color-accent: var(--color-muted-subdued);
+  --color-accent-foreground: var(--color-foreground);
+
+  --color-sidebar: var(--color-background);
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-accent: var(--color-muted-subdued);
+  --color-sidebar-accent-foreground: var(--color-foreground);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-ring);
+
   --color-destructive-subdued: color-mix(
     in srgb,
     var(--color-destructive) 10%,
