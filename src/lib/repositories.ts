@@ -46,6 +46,17 @@ export async function addRepository({
   await store.save();
 }
 
+export async function removeRepository(path: string): Promise<void> {
+  const store = await getStore();
+  const repositories = await getRepositories();
+  const normalized = normalizePath(path);
+  await store.set(
+    REPOSITORIES_KEY,
+    repositories.filter((repo) => normalizePath(repo.path) !== normalized),
+  );
+  await store.save();
+}
+
 const isMac = navigator.userAgent.includes("Mac");
 
 export async function openInEditor(path: string): Promise<void> {

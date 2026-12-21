@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import {
   ChevronRight,
   CloudDownload,
@@ -5,12 +6,24 @@ import {
   FolderPlus,
   GitBranch,
   Plus,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 
 import AddExistingRepositoryDialog from "../../components/add-existing-repository-dialog";
 import CloneRepositoryDialog from "../../components/clone-repository-dialog";
 import CreateNewRepositoryDialog from "../../components/create-new-repository-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../../components/ui/alert-dialog";
+import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import {
   DropdownMenu,
@@ -31,7 +44,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "../../components/ui/sidebar";
-import { RepositoryProps } from "../../lib/repositories";
+import useErrorToast from "../../hooks/use-error-toast";
+import { repositoriesQueryKey } from "../../hooks/use-repositories";
+import { queryClient } from "../../lib/query-client";
+import { refreshBranches } from "../../lib/refresh-branches";
+import { removeRepository, RepositoryProps } from "../../lib/repositories";
 import { Branch } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
 
@@ -53,6 +70,18 @@ export default function WorkspaceSidebar({
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
     useState(false);
   const [isCloneRepositoryOpen, setIsCloneRepositoryOpen] = useState(false);
+  const [alertDialogOpen, setAlertDialogOpen] = useState<boolean>(false);
+
+  const { showError, errorDialog } = useErrorToast();
+
+  const { mutate: remove, isPending: isRemoving } = useMutation({
+    mutationFn: () => removeRepository(selectedRepository.path),
+    onSuccess: () => {
+      refreshBranches(selectedRepository.path);
+      queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
+    },
+    onError: (e) => showError(`Could not remove ${selectedRepository.name}`, e),
+  });
 
   return (
     <Sidebar>
@@ -131,9 +160,36 @@ export default function WorkspaceSidebar({
                     {repo.name.slice(0, 2).toUpperCase()}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="truncate text-xs text-foreground">
-                      {repo.name}
-                    </span>
+                    <div className="flex items-center justify-between">
+                      <span className="max-w-[90%] truncate text-xs text-foreground">
+                        {repo.name}
+                      </span>
+                      {repo.path === selectedRepository.path && (
+                        <Button
+                          type="button"
+                          aria-label={"Remove repository"}
+                          title={"Remove repository"}
+                          variant={"ghost"}
+                          disabled={isRemoving}
+                          aria-busy={isRemoving}
+                          size={"xs"}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setAlertDialogOpen(true);
+                          }}
+                          className={cn(
+                            "absolute top-2 right-2",
+                            isRemoving && "disabled:opacity-100",
+                          )}
+                        >
+                          {isRemoving ? (
+                            <BouncingDots className="w-2.5 lg:w-6" />
+                          ) : (
+                            <X className="size-5 shrink-0" />
+                          )}
+                        </Button>
+                      )}
+                    </div>
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />
                       <span className="truncate font-mono text-xxs text-muted-foreground">
@@ -187,6 +243,32 @@ export default function WorkspaceSidebar({
         onOpenChange={setIsCloneRepositoryOpen}
         repositories={repositories}
       />
+      <AlertDialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {`Remove ${selectedRepository.name} from Chizl?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              It will only be removed from the list. The folder and its Git
+              history stay on your disk, and you can add it again anytime.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                setAlertDialogOpen(false);
+                remove();
+              }}
+            >
+              Remove repository
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {errorDialog}
     </Sidebar>
   );
 }

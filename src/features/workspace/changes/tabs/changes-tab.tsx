@@ -90,12 +90,12 @@ export default function ChangesTab({
               <span className="text-xs text-muted-foreground">
                 {toBeCommitted.length} of {changedFiles?.length} files selected
               </span>
-              <div className="flex gap-1">
+              <div className="flex">
                 <Button
                   type="button"
                   aria-label={"Discard all changes"}
                   title={"Discard all changes"}
-                  variant={"destructive"}
+                  variant={"ghost"}
                   disabled={isStashing || isDiscarding}
                   aria-busy={isDiscarding}
                   size={"xs"}
@@ -103,7 +103,11 @@ export default function ChangesTab({
                     e.preventDefault();
                     setAlertDialogOpen(true);
                   }}
-                  className={isDiscarding ? "disabled:opacity-100" : ""}
+                  className={
+                    isDiscarding
+                      ? "disabled:opacity-100"
+                      : "text-destructive/80 hover:text-destructive"
+                  }
                 >
                   {isDiscarding ? (
                     <BouncingDots className="w-2.5 lg:w-6" />
@@ -118,7 +122,7 @@ export default function ChangesTab({
                   type="button"
                   aria-label={"Stash all changes"}
                   title={"Stash all changes"}
-                  variant={"outline"}
+                  variant={"ghost"}
                   disabled={
                     isStashing || isDiscarding || toBeCommitted.length === 0
                   }
@@ -128,7 +132,11 @@ export default function ChangesTab({
                     e.preventDefault();
                     stash();
                   }}
-                  className={isStashing ? "disabled:opacity-100" : ""}
+                  className={
+                    isStashing
+                      ? "disabled:opacity-100"
+                      : "text-muted-foreground"
+                  }
                 >
                   {isStashing ? (
                     <BouncingDots className="w-2.5 lg:w-6" />
