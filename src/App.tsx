@@ -2,7 +2,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect } from "react";
 
 import "./App.css";
-import TitleBar from "./components/title-bar";
 import { SidebarProvider } from "./components/ui/sidebar";
 import WelcomeScreen from "./features/welcome/welcome-screen";
 import WorkspaceScreen from "./features/workspace/workspace-screen";
@@ -29,8 +28,7 @@ export default function App() {
 
   return (
     <>
-      <TitleBar />
-      <SidebarProvider className="min-h-0 flex-1">
+      <SidebarProvider className="h-screen min-h-0 w-screen flex-1">
         {isRepositoriesLoading ? null : repositories.length === 0 ? (
           <WelcomeScreen repositories={repositories} />
         ) : (

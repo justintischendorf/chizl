@@ -37,7 +37,7 @@ export default function ChangesPanel({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col justify-between px-2">
+    <div className="flex min-w-0 flex-1 flex-col justify-between p-2">
       <Tabs defaultValue="changes" className="min-h-0 flex-1">
         <TabsList variant="line">
           <TabsTrigger value="changes">Changes</TabsTrigger>

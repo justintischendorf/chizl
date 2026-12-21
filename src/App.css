@@ -51,6 +51,16 @@
 
   --color-ring: #ae84f5;
 
+  --color-accent: var(--color-muted-subdued);
+  --color-accent-foreground: var(--color-foreground);
+
+  --color-sidebar: var(--color-background);
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-accent: var(--color-muted-subdued);
+  --color-sidebar-accent-foreground: var(--color-foreground);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-ring);
+
   --color-destructive-subdued: color-mix(
     in srgb,
     var(--color-destructive) 10%,
@@ -74,9 +84,13 @@
   --font-heading: var(--font-sans);
 }
 
+:root {
+  --app-background-image: url("./assets/space-background.svg");
+}
+
 body {
   @apply bg-background font-sans text-foreground;
-  background-image: url("./assets/space-background.svg");
+  background-image: var(--app-background-image);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

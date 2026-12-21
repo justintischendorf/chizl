@@ -19,7 +19,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
     useState(false);
 
   return (
-    <main className="flex min-h-[calc(100vh-3.25rem)] w-screen items-center overflow-hidden p-10 lg:p-15">
+    <main className="flex h-full w-full items-center overflow-hidden p-10 lg:p-15">
       <div className="relative flex flex-row">
         <div className="relative flex-2 pr-5">
           <h1 className="flex flex-col text-4xl font-bold">
