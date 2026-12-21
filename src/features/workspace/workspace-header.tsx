@@ -58,6 +58,7 @@ export default function WorkspaceHeader({
   const [isPulling, setIsPulling] = useState<boolean>(false);
   const [isPushing, setIsPushing] = useState<boolean>(false);
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
+  const [isBranchComboboxOpen, setIsBranchComboboxOpen] = useState(false);
   const [isPublishRepositoryDialogOpen, setIsPublishRepositoryDialogOpen] =
     useState(false);
   const [bringChangesDialogOpen, setBringChangesDialogOpen] =
@@ -154,6 +155,8 @@ export default function WorkspaceHeader({
           <Combobox
             items={repositoryBranches}
             value={currentBranch?.name ?? null}
+            open={isBranchComboboxOpen}
+            onOpenChange={setIsBranchComboboxOpen}
             onValueChange={(value) => {
               if (value) handleBranchSwitch(value);
             }}
@@ -201,6 +204,7 @@ export default function WorkspaceHeader({
                 size={"sm"}
                 onClick={(e) => {
                   e.preventDefault();
+                  setIsBranchComboboxOpen(false);
                   setIsNewBranchDialogOpen(true);
                 }}
                 className="w-full"
