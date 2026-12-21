@@ -47,7 +47,7 @@ export default function WorkspaceScreen({
 
   useEffect(() => {
     if (currentBranchError) {
-      showError("Could not load branches", repositoryBranchesError);
+      showError("Could not load current branch", currentBranchError);
     }
     if (repositoryBranchesError) {
       showError("Could not load branches", repositoryBranchesError);
