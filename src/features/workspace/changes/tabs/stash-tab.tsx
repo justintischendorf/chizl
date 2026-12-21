@@ -1,6 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
-import { ArchiveArrowUp } from "lucide-react";
+import { ArchiveArrowUp, Trash } from "lucide-react";
+import { useState } from "react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../../../../components/ui/alert-dialog";
 import { BouncingDots } from "../../../../components/ui/bouncing-dots";
 import Button from "../../../../components/ui/button";
 import { Separator } from "../../../../components/ui/separator";
@@ -9,7 +20,12 @@ import useErrorToast from "../../../../hooks/use-error-toast";
 import { getFileStatus } from "../../../../lib/file-status";
 import { refreshBranches } from "../../../../lib/refresh-branches";
 import { RepositoryProps } from "../../../../lib/repositories";
-import { Branch, restoreStash, StashedFile } from "../../../../lib/tauri";
+import {
+  Branch,
+  discardStash,
+  restoreStash,
+  StashedFile,
+} from "../../../../lib/tauri";
 import { cn } from "../../../../lib/utils";
 
 type StashTabProps = {
@@ -23,6 +39,8 @@ export default function StashTab({
   currentBranch,
   stashedFiles,
 }: StashTabProps) {
+  const [alertDialogOpen, setAlertDialogOpen] = useState<boolean>(false);
+
   const { showError, errorDialog } = useErrorToast();
 
   const { mutate: restore, isPending: isRestoring } = useMutation({
@@ -40,6 +58,15 @@ export default function StashTab({
     onError: (e) => showError("Could not restore stash", e),
   });
 
+  const { mutate: discard, isPending: isDiscarding } = useMutation({
+    mutationFn: (branch: string) =>
+      discardStash(selectedRepository.path, branch),
+    onSuccess: () => {
+      refreshBranches(selectedRepository.path);
+    },
+    onError: (e) => showError("Could not discard stashed changes", e),
+  });
+
   return (
     <>
       {!!stashedFiles?.length && (
@@ -53,10 +80,33 @@ export default function StashTab({
             <div className="flex shrink-0 gap-1">
               <Button
                 type="button"
+                aria-label={"Discard all changes"}
+                title={"Discard all changes"}
+                variant={"destructive"}
+                disabled={isRestoring || isDiscarding || !currentBranch}
+                aria-busy={isDiscarding}
+                size={"xs"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setAlertDialogOpen(true);
+                }}
+                className={isDiscarding ? "disabled:opacity-100" : ""}
+              >
+                {isDiscarding ? (
+                  <BouncingDots className="w-2.5 lg:w-6" />
+                ) : (
+                  <span className="flex min-w-0 items-center gap-1">
+                    <Trash className="size-3 shrink-0" />
+                    <span className="hidden text-xs lg:inline">Discard</span>
+                  </span>
+                )}
+              </Button>
+              <Button
+                type="button"
                 aria-label={"Restore changes"}
                 title={"Restore changes"}
                 variant={"outline"}
-                disabled={isRestoring || !currentBranch}
+                disabled={isRestoring || isDiscarding || !currentBranch}
                 aria-busy={isRestoring}
                 size={"xs"}
                 onClick={(e) => {
@@ -109,6 +159,36 @@ export default function StashTab({
           <span className="text-xs text-muted-foreground">Stash is empty.</span>
         </div>
       )}
+      <AlertDialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Delete{" "}
+              {stashedFiles?.length === 1
+                ? "1 stashed file"
+                : `${stashedFiles?.length} stashed files`}
+              ?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              The stash on {currentBranch?.name} will be deleted. Your working
+              files aren't affected. This can't be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant={"destructive"}
+              onClick={(e) => {
+                e.preventDefault();
+                setAlertDialogOpen(false);
+                if (currentBranch) discard(currentBranch.name);
+              }}
+            >
+              Discard stash
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {errorDialog}
     </>
   );
