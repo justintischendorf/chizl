@@ -9,5 +9,6 @@ export default function useHasOrigin(path: string) {
     queryKey: hasOriginQueryKey(path),
     queryFn: async () =>
       (await checkRemote(path)).split("\n").includes("origin"),
+    refetchInterval: 30000,
   });
 }

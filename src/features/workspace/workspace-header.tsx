@@ -27,6 +27,7 @@ import { refreshBranches } from "../../lib/refresh-branches";
 import { openInEditor, RepositoryProps } from "../../lib/repositories";
 import {
   Branch,
+  ChangedFile,
   fetchOrigin,
   publishBranch,
   pullChanges,
@@ -35,10 +36,12 @@ import {
 } from "../../lib/tauri";
 import NewBranchDialog from "./new-branch-dialog";
 import PublishRepositoryDialog from "./publish-repository-dialog";
+import BringChangesDialog from "./switch-branch-dialog";
 
 type WorkspaceHeaderProps = {
   selectedRepository: RepositoryProps;
   currentBranch: Branch | null | undefined;
+  changedFiles: ChangedFile[] | undefined;
   repositoryBranches: string[] | undefined;
   hasOrigin: boolean | undefined;
 };
@@ -46,6 +49,7 @@ type WorkspaceHeaderProps = {
 export default function WorkspaceHeader({
   selectedRepository,
   currentBranch,
+  changedFiles,
   repositoryBranches,
   hasOrigin,
 }: WorkspaceHeaderProps) {
@@ -56,6 +60,9 @@ export default function WorkspaceHeader({
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
   const [isPublishRepositoryDialogOpen, setIsPublishRepositoryDialogOpen] =
     useState(false);
+  const [bringChangesDialogOpen, setBringChangesDialogOpen] =
+    useState<boolean>(false);
+  const [targetBranch, setTargetBranch] = useState<string>("");
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -116,6 +123,16 @@ export default function WorkspaceHeader({
     }
   }
 
+  function handleBranchSwitch(value: string) {
+    if (value === currentBranch?.name) return;
+    if (!changedFiles?.length) {
+      switchBranch(value);
+      return;
+    }
+    setTargetBranch(value);
+    setBringChangesDialogOpen(true);
+  }
+
   const { mutate: switchBranch, isPending: isSwitching } = useMutation({
     mutationFn: (branch: string) =>
       switchCurrentBranch(selectedRepository.path, branch),
@@ -129,14 +146,16 @@ export default function WorkspaceHeader({
         <div className="flex items-center gap-1">
           <SidebarTrigger className="text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <span className="text-xs">{selectedRepository.name}</span>
+            <span className="max-w-25 truncate text-xs">
+              {selectedRepository.name}
+            </span>
             <span className="text-xs text-muted-foreground/50">/</span>
           </div>
           <Combobox
             items={repositoryBranches}
             value={currentBranch?.name ?? null}
             onValueChange={(value) => {
-              if (value) switchBranch(value);
+              if (value) handleBranchSwitch(value);
             }}
           >
             <ComboboxTrigger
@@ -342,6 +361,13 @@ export default function WorkspaceHeader({
           )}
         </div>
       </div>
+      <BringChangesDialog
+        open={bringChangesDialogOpen}
+        onOpenChange={setBringChangesDialogOpen}
+        selectedRepository={selectedRepository}
+        currentBranch={currentBranch}
+        targetBranch={targetBranch}
+      />
       <NewBranchDialog
         open={isNewBranchDialogOpen}
         onOpenChange={setIsNewBranchDialogOpen}

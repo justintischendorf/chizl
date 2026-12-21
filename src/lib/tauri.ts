@@ -28,6 +28,8 @@ export type Branch = {
 
 export type ChangedFile = { path: string; status: string };
 
+export type StashedFile = { path: string; status: string };
+
 // -------------------------------------------------------------------> Repositories
 
 export function cloneRepositoryFromRemote(
@@ -124,4 +126,30 @@ export function pullChanges(path: string): Promise<string> {
 
 export function pushChanges(path: string, branch: string): Promise<string> {
   return invoke<string>("push_changes", { path, branch });
+}
+
+export function switchBranchBringChanges(
+  path: string,
+  branch: string,
+): Promise<string> {
+  return invoke<string>("switch_branch_bring_changes", { path, branch });
+}
+
+export function switchBranchLeaveChanges(
+  path: string,
+  branch: string,
+): Promise<string> {
+  return invoke<string>("switch_branch_leave_changes", { path, branch });
+}
+
+export function stashChanges(path: string): Promise<string> {
+  return invoke<string>("stash_changes", { path });
+}
+
+export function restoreStash(path: string, branch: string): Promise<string> {
+  return invoke<string>("restore_stash", { path, branch });
+}
+
+export function getStash(path: string, branch: string): Promise<StashedFile[]> {
+  return invoke<StashedFile[]>("get_stash", { path, branch });
 }

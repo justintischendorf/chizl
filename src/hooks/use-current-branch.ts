@@ -10,5 +10,6 @@ export default function useCurrentBranch(path: string) {
   return useQuery({
     queryKey: currentBranchQueryKey(path),
     queryFn: () => currentBranchQueryFn(path),
+    refetchInterval: 5000,
   });
 }

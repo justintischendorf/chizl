@@ -1,19 +1,6 @@
 use crate::git::{git, git_raw};
-use crate::models::{Branch, ChangedFile};
+use crate::models::{Branch, ChangedFile, StashedFile};
 use std::path::Path;
-
-fn parse_track(track: &str) -> (u32, u32) {
-    let mut ahead = 0;
-    let mut behind = 0;
-    for part in track.split(", ") {
-        if let Some(n) = part.strip_prefix("ahead ") {
-            ahead = n.parse().unwrap_or(0);
-        } else if let Some(n) = part.strip_prefix("behind ") {
-            behind = n.parse().unwrap_or(0);
-        }
-    }
-    (ahead, behind)
-}
 
 #[tauri::command]
 pub async fn get_repository_branches(path: String) -> Result<Vec<String>, String> {
@@ -109,7 +96,15 @@ pub async fn get_current_branch(path: String) -> Result<Option<Branch>, String> 
         let mut fields = out.splitn(2, '\t');
         let upstream = fields.next().unwrap_or("");
         let track = fields.next().unwrap_or("");
-        let (ahead, behind) = parse_track(track);
+        let mut ahead = 0;
+        let mut behind = 0;
+        for part in track.split(", ") {
+            if let Some(n) = part.strip_prefix("ahead ") {
+                ahead = n.parse().unwrap_or(0);
+            } else if let Some(n) = part.strip_prefix("behind ") {
+                behind = n.parse().unwrap_or(0);
+            }
+        }
 
         Ok(Some(Branch {
             name,
@@ -300,6 +295,174 @@ pub async fn push_changes(path: String, branch: String) -> Result<String, String
         }
 
         git(dir, &["push", "origin", &branch])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn switch_branch_bring_changes(path: String, branch: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        git(dir, &["switch", "--merge", &branch])?;
+        git(dir, &["diff", "--name-only", "--diff-filter=U"])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn switch_branch_leave_changes(path: String, branch: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let latest_stash = || git(dir, &["rev-parse", "-q", "--verify", "refs/stash"]).ok();
+        let before = latest_stash();
+        let current = git(dir, &["branch", "--show-current"])?;
+        let marker = format!(": chizl:{current}");
+        let stashes = git(dir, &["stash", "list", "--format=%s"])?;
+        if stashes.lines().any(|subject| subject.ends_with(&marker)) {
+            return Err("There are already stashed changes on this branch".to_string());
+        }
+
+        git(
+            dir,
+            &[
+                "stash",
+                "push",
+                "--include-untracked",
+                "-m",
+                &format!("chizl:{current}"),
+            ],
+        )?;
+        let stashed = latest_stash() != before;
+
+        if let Err(e) = git(dir, &["switch", &branch]) {
+            if stashed {
+                git(dir, &["stash", "pop", "--index"])?;
+            }
+            return Err(e);
+        }
+        Ok(String::new())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn stash_changes(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let current = git(dir, &["branch", "--show-current"])?;
+        let marker = format!(": chizl:{current}");
+        let stashes = git(dir, &["stash", "list", "--format=%s"])?;
+        if stashes.lines().any(|subject| subject.ends_with(&marker)) {
+            return Err("There are already stashed changes on this branch".to_string());
+        }
+
+        git(
+            dir,
+            &[
+                "stash",
+                "push",
+                "--include-untracked",
+                "-m",
+                &format!("chizl:{current}"),
+            ],
+        )?;
+        Ok(String::new())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_stash(path: String, branch: String) -> Result<Vec<StashedFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let marker = format!(": chizl:{branch}");
+        let stashes = git(dir, &["stash", "list", "--format=%gd\t%s"])?;
+        let Some((stash, _)) = stashes
+            .lines()
+            .filter_map(|line| line.split_once('\t'))
+            .find(|(_, subject)| subject.ends_with(&marker))
+        else {
+            return Ok(Vec::new());
+        };
+
+        let out = git_raw(
+            dir,
+            &[
+                "stash",
+                "show",
+                "--include-untracked",
+                "--name-status",
+                "--no-renames",
+                "-z",
+                stash,
+            ],
+        )?;
+        let mut fields = out.split('\0').filter(|field| !field.is_empty());
+        let mut files = Vec::new();
+        while let (Some(status), Some(path)) = (fields.next(), fields.next()) {
+            files.push(StashedFile {
+                path: path.to_string(),
+                status: status.to_string(),
+            });
+        }
+        Ok(files)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn restore_stash(path: String, branch: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let get_conflicts = || git(dir, &["diff", "--name-only", "--diff-filter=U"]);
+        if !get_conflicts()?.is_empty() {
+            return Err("Resolve all conflicts before restoring stashed changes".to_string());
+        }
+
+        let marker = format!(": chizl:{branch}");
+        let stashes = git(dir, &["stash", "list", "--format=%gd\t%s"])?;
+        let Some((stash, _)) = stashes
+            .lines()
+            .filter_map(|line| line.split_once('\t'))
+            .find(|(_, subject)| subject.ends_with(&marker))
+        else {
+            return Err(format!("No stashed changes found for {branch}"));
+        };
+
+        if let Err(e) = git(dir, &["stash", "pop", "--index", stash]) {
+            let conflicts = get_conflicts()?;
+            if conflicts.is_empty() {
+                return Err(e);
+            }
+            git(dir, &["stash", "drop", stash])?;
+            return Ok(conflicts);
+        }
+        Ok(String::new())
     })
     .await
     .map_err(|e| e.to_string())?

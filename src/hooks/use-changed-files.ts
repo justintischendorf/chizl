@@ -8,5 +8,6 @@ export default function useChangedFiles(path: string) {
   return useQuery({
     queryKey: changedFilesQueryKey(path),
     queryFn: () => getChangedFiles(path),
+    refetchInterval: 5000,
   });
 }

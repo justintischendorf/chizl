@@ -8,6 +8,7 @@ import useCurrentBranches from "../../hooks/use-current-branches";
 import useErrorToast from "../../hooks/use-error-toast";
 import useHasOrigin from "../../hooks/use-has-origin";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
+import useStash from "../../hooks/use-stash";
 import { RepositoryProps } from "../../lib/repositories";
 import ChangesPanel from "./changes/changes-panel";
 import EditedPanel from "./changes/edited-panel";
@@ -20,10 +21,13 @@ export default function WorkspaceScreen({
   repositories: RepositoryProps[];
 }) {
   const [selectedPath, setSelectedPath] = useState(repositories[0]?.path);
+  const selectedRepository =
+    repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
 
   const { showError, errorDialog } = useErrorToast();
 
-  const { data: currentBranch } = useCurrentBranch(selectedPath);
+  const { data: currentBranch, error: currentBranchError } =
+    useCurrentBranch(selectedPath);
 
   const { data: repositoryBranches, error: repositoryBranchesError } =
     useRepositoryBranches(selectedPath);
@@ -36,10 +40,15 @@ export default function WorkspaceScreen({
 
   const { data: hasOrigin, error: hasOriginError } = useHasOrigin(selectedPath);
 
-  const selectedRepository =
-    repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
+  const { data: stashedFiles, error: stashError } = useStash(
+    selectedPath,
+    currentBranch?.name,
+  );
 
   useEffect(() => {
+    if (currentBranchError) {
+      showError("Could not load current branch", currentBranchError);
+    }
     if (repositoryBranchesError) {
       showError("Could not load branches", repositoryBranchesError);
     }
@@ -52,12 +61,17 @@ export default function WorkspaceScreen({
     if (hasOriginError) {
       showError("Could not check origin", hasOriginError);
     }
+    if (stashError) {
+      showError("Could not load stash", stashError);
+    }
   }, [
+    currentBranchError,
     repositoryBranchesError,
     currentBranchesError,
     changedFilesError,
     showError,
     hasOriginError,
+    stashError,
   ]);
 
   return (
@@ -72,6 +86,7 @@ export default function WorkspaceScreen({
         <WorkspaceHeader
           selectedRepository={selectedRepository}
           currentBranch={currentBranch}
+          changedFiles={changedFiles}
           repositoryBranches={repositoryBranches}
           hasOrigin={hasOrigin}
         />
@@ -80,6 +95,7 @@ export default function WorkspaceScreen({
             selectedRepository={selectedRepository}
             currentBranch={currentBranch}
             changedFiles={changedFiles}
+            stashedFiles={stashedFiles}
           />
           <Separator orientation="vertical" className="w-px bg-border" />
           <EditedPanel />
