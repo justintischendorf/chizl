@@ -75,7 +75,7 @@ export default function WorkspaceScreen({
   ]);
 
   return (
-    <div className="flex h-[calc(100svh-3.25rem)] w-full">
+    <div className="flex h-full w-full">
       <WorkspaceSidebar
         repositories={repositories}
         selectedRepository={selectedRepository}
