@@ -58,9 +58,14 @@ export default function RenameBranchDialog({
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
             <GitBranch className="size-5 shrink-0 text-primary-emphasis" />
           </span>
-          <div className="flex flex-col gap-1">
-            <DialogTitle>Rename branch</DialogTitle>
-            <DialogDescription>Give your branch a new name</DialogDescription>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <DialogTitle className="flex min-w-0 gap-1">
+              <span className="shrink-0">Rename</span>
+              <span className="min-w-0 truncate">{currentBranch?.name}</span>
+            </DialogTitle>
+            <DialogDescription>
+              Choose a new name for this branch.
+            </DialogDescription>
           </div>
         </DialogHeader>
         <Separator />

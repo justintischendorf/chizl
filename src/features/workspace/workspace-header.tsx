@@ -45,6 +45,7 @@ import {
   pushChanges,
   switchCurrentBranch,
 } from "../../lib/tauri";
+import DeleteBranchDialog from "./delete-branch-dialog";
 import NewBranchDialog from "./new-branch-dialog";
 import PublishRepositoryDialog from "./publish-repository-dialog";
 import RenameBranchDialog from "./rename-branch-dialog";
@@ -76,6 +77,8 @@ export default function WorkspaceHeader({
   const [isBringChangesDialogOpen, setIsBringChangesDialogOpen] =
     useState<boolean>(false);
   const [isRenameBranchDialogOpen, setIsRenameBranchDialogOpen] =
+    useState<boolean>(false);
+  const [isDeleteBranchDialogOpen, setIsDeleteBranchDialogOpen] =
     useState<boolean>(false);
   const [targetBranch, setTargetBranch] = useState<string>("");
 
@@ -261,6 +264,7 @@ export default function WorkspaceHeader({
                   variant="destructive"
                   onClick={(e) => {
                     e.preventDefault();
+                    setIsDeleteBranchDialogOpen(true);
                   }}
                 >
                   <Trash className="size-3" />
@@ -443,6 +447,12 @@ export default function WorkspaceHeader({
       <RenameBranchDialog
         open={isRenameBranchDialogOpen}
         onOpenChange={setIsRenameBranchDialogOpen}
+        selectedRepository={selectedRepository}
+        currentBranch={currentBranch}
+      />
+      <DeleteBranchDialog
+        open={isDeleteBranchDialogOpen}
+        onOpenChange={setIsDeleteBranchDialogOpen}
         selectedRepository={selectedRepository}
         currentBranch={currentBranch}
       />

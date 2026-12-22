@@ -529,3 +529,76 @@ pub async fn rename_branch(path: String, branch: String, name: String) -> Result
     .await
     .map_err(|e| e.to_string())?
 }
+
+fn default_branch(dir: &Path) -> Option<String> {
+    let head = git(
+        dir,
+        &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+    )
+    .ok();
+    if let Some((_, name)) = head.as_deref().and_then(|head| head.split_once('/')) {
+        return Some(name.to_string());
+    }
+    ["main", "master"]
+        .into_iter()
+        .find(|name| {
+            git(
+                dir,
+                &["rev-parse", "-q", "--verify", &format!("refs/heads/{name}")],
+            )
+            .is_ok()
+                || git(
+                    dir,
+                    &[
+                        "rev-parse",
+                        "-q",
+                        "--verify",
+                        &format!("refs/remotes/origin/{name}"),
+                    ],
+                )
+                .is_ok()
+        })
+        .map(str::to_string)
+}
+
+#[tauri::command]
+pub async fn delete_branch(
+    path: String,
+    branch: String,
+    on_remote: bool,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let default = default_branch(dir)
+            .ok_or_else(|| "Could not determine the default branch".to_string())?;
+        if branch == default {
+            return Err(format!(
+                "{default} is the default branch and can't be deleted"
+            ));
+        }
+
+        let current = git(dir, &["branch", "--show-current"])?;
+        if current == branch && !git(dir, &["status", "--porcelain"])?.is_empty() {
+            return Err("Commit or stash your changes before deleting this branch".to_string());
+        }
+
+        if on_remote {
+            let remote = git(dir, &["config", &format!("branch.{branch}.remote")])?;
+            let merge = git(dir, &["config", &format!("branch.{branch}.merge")])?;
+            let remote_branch = merge.strip_prefix("refs/heads/").unwrap_or(&merge);
+            git(dir, &["push", &remote, "--delete", remote_branch])?;
+        }
+
+        if current == branch {
+            git(dir, &["switch", &default])?;
+        }
+
+        git(dir, &["branch", "-D", &branch])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

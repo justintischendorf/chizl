@@ -169,3 +169,11 @@ export function renameBranch(
 ): Promise<string> {
   return invoke<string>("rename_branch", { path, branch, name });
 }
+
+export function deleteBranch(
+  path: string,
+  branch: string,
+  onRemote: boolean,
+): Promise<string> {
+  return invoke<string>("delete_branch", { path, branch, onRemote });
+}
