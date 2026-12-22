@@ -90,7 +90,9 @@ export default function NewBranchDialog({
           </span>
           <div className="flex flex-col gap-1">
             <DialogTitle>Create a new branch</DialogTitle>
-            <DialogDescription>Give your branch a name</DialogDescription>
+            <DialogDescription>
+              Give your branch a name and choose it's base
+            </DialogDescription>
           </div>
         </DialogHeader>
         <Separator />

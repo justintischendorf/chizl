@@ -189,7 +189,7 @@ export default function WorkspaceSidebar({
                     </div>
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />
-                      <span className="truncate font-mono text-xxs text-muted-foreground">
+                      <span className="truncate text-xxs text-muted-foreground">
                         {currentBranches[index]?.name}
                       </span>
                     </div>
@@ -218,7 +218,7 @@ export default function WorkspaceSidebar({
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-xs text-foreground">Test User</span>
-            <span className="truncate font-mono text-xxs text-muted-foreground">
+            <span className="truncate text-xxs text-muted-foreground">
               test@example.com
             </span>
           </span>
