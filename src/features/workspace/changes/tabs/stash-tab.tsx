@@ -47,7 +47,6 @@ export default function StashTab({
     mutationFn: (branch: string) =>
       restoreStash(selectedRepository.path, branch),
     onSuccess: (conflicts) => {
-      refreshBranches(selectedRepository.path);
       if (conflicts) {
         toast.add({
           type: "warning",
@@ -56,15 +55,14 @@ export default function StashTab({
       }
     },
     onError: (e) => showError("Could not restore stash", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
   });
 
   const { mutate: discard, isPending: isDiscarding } = useMutation({
     mutationFn: (branch: string) =>
       discardStash(selectedRepository.path, branch),
-    onSuccess: () => {
-      refreshBranches(selectedRepository.path);
-    },
     onError: (e) => showError("Could not discard stashed changes", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
   });
 
   return (

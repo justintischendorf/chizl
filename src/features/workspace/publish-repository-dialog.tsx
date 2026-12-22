@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { CloudUpload, Info } from "lucide-react";
 import { useState } from "react";
 
@@ -30,14 +31,12 @@ export default function PublishRepositoryDialog({
   onOpenChange,
   selectedRepository,
 }: PublishRepositoryDialogProps) {
-  const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [remoteUrl, setRemoteUrl] = useState<string>("");
 
   const { showError, errorDialog } = useErrorToast();
 
   function resetStates() {
     setRemoteUrl("");
-    setIsPublishing(false);
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -47,19 +46,17 @@ export default function PublishRepositoryDialog({
     onOpenChange(nextOpen);
   }
 
-  async function handlePublishRepository() {
-    setIsPublishing(true);
-    try {
-      await publishRepository(selectedRepository.path, remoteUrl.trim());
-      queryClient.invalidateQueries({
+  const { mutate: publish, isPending: isPublishing } = useMutation({
+    mutationFn: () =>
+      publishRepository(selectedRepository.path, remoteUrl.trim()),
+    onError: (e) => showError("Could not publish repository", e),
+    onSettled: () => {
+      handleOpenChange(false);
+      return queryClient.invalidateQueries({
         queryKey: hasOriginQueryKey(selectedRepository.path),
       });
-    } catch (e) {
-      showError("Could not publish repository", e);
-    } finally {
-      handleOpenChange(false);
-    }
-  }
+    },
+  });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -82,7 +79,7 @@ export default function PublishRepositoryDialog({
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            handlePublishRepository();
+            publish();
           }}
         >
           <div className="flex flex-col gap-1">

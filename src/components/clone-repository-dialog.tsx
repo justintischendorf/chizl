@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import { CloudDownload, FolderSearch, Info } from "lucide-react";
 import { useState } from "react";
@@ -40,7 +41,6 @@ export default function CloneRepositoryDialog({
 }: CloneRepositoryProps) {
   const [url, setUrl] = useState<string>("");
   const [path, setPath] = useState<string>("");
-  const [isCloning, setIsCloning] = useState<boolean>(false);
   const name: string = getBaseName(url.trim()).replace(/\.git$/, "");
   const targetPath: string = `${normalizePath(path.trim())}/${name}`;
 
@@ -49,7 +49,6 @@ export default function CloneRepositoryDialog({
   function resetStates() {
     setUrl("");
     setPath("");
-    setIsCloning(false);
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -70,7 +69,22 @@ export default function CloneRepositoryDialog({
     }
   }
 
-  async function handleClone() {
+  const { mutate: clone, isPending: isCloning } = useMutation({
+    mutationFn: async () => {
+      const clonedPath = await cloneRepositoryFromRemote(
+        url.trim(),
+        targetPath,
+      );
+      await addRepository({ path: clonedPath, name });
+    },
+    onError: (e) => showError("Failed to clone repository", e),
+    onSettled: () => {
+      handleOpenChange(false);
+      return queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
+    },
+  });
+
+  function handleClone() {
     const isAlreadyAdded = repositories.some(
       (repo) => normalizePath(repo.path) === targetPath,
     );
@@ -84,19 +98,7 @@ export default function CloneRepositoryDialog({
       return;
     }
 
-    try {
-      setIsCloning(true);
-      const clonedPath = await cloneRepositoryFromRemote(
-        url.trim(),
-        targetPath,
-      );
-      await addRepository({ path: clonedPath, name });
-      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-    } catch (e) {
-      showError("Failed to clone repository", e);
-    } finally {
-      handleOpenChange(false);
-    }
+    clone();
   }
 
   return (

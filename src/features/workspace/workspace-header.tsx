@@ -66,10 +66,6 @@ export default function WorkspaceHeader({
   repositoryBranches,
   hasOrigin,
 }: WorkspaceHeaderProps) {
-  const [isFetching, setIsFetching] = useState<boolean>(false);
-  const [isPublishing, setIsPublishing] = useState<boolean>(false);
-  const [isPulling, setIsPulling] = useState<boolean>(false);
-  const [isPushing, setIsPushing] = useState<boolean>(false);
   const [isNewBranchDialogOpen, setIsNewBranchDialogOpen] = useState(false);
   const [isBranchComboboxOpen, setIsBranchComboboxOpen] = useState(false);
   const [isPublishRepositoryDialogOpen, setIsPublishRepositoryDialogOpen] =
@@ -92,54 +88,30 @@ export default function WorkspaceHeader({
     }
   }
 
-  async function handleFetchOrigin() {
-    setIsFetching(true);
-    try {
-      await fetchOrigin(selectedRepository.path);
-      await refreshBranches(selectedRepository.path);
-    } catch (e) {
-      showError("Could not fetch origin", e);
-    } finally {
-      setIsFetching(false);
-    }
-  }
+  const { mutate: fetchRemote, isPending: isFetching } = useMutation({
+    mutationFn: () => fetchOrigin(selectedRepository.path),
+    onError: (e) => showError("Could not fetch origin", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
+  });
 
-  async function handlePublishBranch() {
-    setIsPublishing(true);
-    try {
-      await publishBranch(selectedRepository.path, currentBranch!.name);
-      await refreshBranches(selectedRepository.path);
-    } catch (e) {
-      showError("Could not publish branch", e);
-    } finally {
-      setIsPublishing(false);
-    }
-  }
+  const { mutate: publish, isPending: isPublishing } = useMutation({
+    mutationFn: () =>
+      publishBranch(selectedRepository.path, currentBranch!.name),
+    onError: (e) => showError("Could not publish branch", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
+  });
 
-  async function handlePull() {
-    setIsPulling(true);
-    try {
-      await pullChanges(selectedRepository.path);
-    } catch (e) {
-      showError("Could not pull changes", e);
-    } finally {
-      await refreshBranches(selectedRepository.path);
-      setIsPulling(false);
-    }
-  }
+  const { mutate: pull, isPending: isPulling } = useMutation({
+    mutationFn: () => pullChanges(selectedRepository.path),
+    onError: (e) => showError("Could not pull changes", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
+  });
 
-  async function handlePush() {
-    setIsPushing(true);
-    try {
-      if (currentBranch)
-        await pushChanges(selectedRepository.path, currentBranch?.name);
-      await refreshBranches(selectedRepository.path);
-    } catch (e) {
-      showError("Could not push changes", e);
-    } finally {
-      setIsPushing(false);
-    }
-  }
+  const { mutate: push, isPending: isPushing } = useMutation({
+    mutationFn: () => pushChanges(selectedRepository.path, currentBranch!.name),
+    onError: (e) => showError("Could not push changes", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
+  });
 
   function handleBranchSwitch(value: string) {
     if (value === currentBranch?.name) return;
@@ -154,8 +126,8 @@ export default function WorkspaceHeader({
   const { mutate: switchBranch, isPending: isSwitching } = useMutation({
     mutationFn: (branch: string) =>
       switchCurrentBranch(selectedRepository.path, branch),
-    onSuccess: () => refreshBranches(selectedRepository.path),
     onError: (e) => showError("Could not switch branch", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
   });
 
   return (
@@ -317,7 +289,7 @@ export default function WorkspaceHeader({
                 className={isFetching ? "disabled:opacity-100" : undefined}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleFetchOrigin();
+                  fetchRemote();
                 }}
               >
                 {isFetching ? (
@@ -341,7 +313,7 @@ export default function WorkspaceHeader({
                   className={isPublishing ? "disabled:opacity-100" : undefined}
                   onClick={(e) => {
                     e.preventDefault();
-                    handlePublishBranch();
+                    publish();
                   }}
                 >
                   {isPublishing ? (
@@ -370,7 +342,7 @@ export default function WorkspaceHeader({
                     size={"sm"}
                     onClick={(e) => {
                       e.preventDefault();
-                      handlePull();
+                      pull();
                     }}
                   >
                     {isPulling ? (
@@ -402,7 +374,7 @@ export default function WorkspaceHeader({
                     size={"sm"}
                     onClick={(e) => {
                       e.preventDefault();
-                      handlePush();
+                      push();
                     }}
                   >
                     {isPushing ? (
