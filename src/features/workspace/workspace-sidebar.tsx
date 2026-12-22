@@ -245,9 +245,13 @@ export default function WorkspaceSidebar({
       />
       <AlertDialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {`Remove ${selectedRepository.name} from Chizl?`}
+          <AlertDialogHeader className="min-w-0">
+            <AlertDialogTitle className="flex w-full min-w-0 gap-1">
+              <span className="shrink-0">Remove</span>
+              <span className="min-w-0 truncate">
+                {selectedRepository.name}
+              </span>
+              <span className="shrink-0">from Chizl?</span>
             </AlertDialogTitle>
             <AlertDialogDescription>
               It will only be removed from the list. The folder and its Git

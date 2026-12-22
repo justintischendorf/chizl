@@ -4,7 +4,10 @@ import {
   ArrowUp,
   CloudUpload,
   GitBranch,
+  Pencil,
+  PencilLine,
   RefreshCw,
+  Trash,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -21,6 +24,14 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "../../components/ui/combobox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
 import { SidebarTrigger } from "../../components/ui/sidebar";
 import useErrorToast from "../../hooks/use-error-toast";
 import { refreshBranches } from "../../lib/refresh-branches";
@@ -34,8 +45,10 @@ import {
   pushChanges,
   switchCurrentBranch,
 } from "../../lib/tauri";
+import DeleteBranchDialog from "./delete-branch-dialog";
 import NewBranchDialog from "./new-branch-dialog";
 import PublishRepositoryDialog from "./publish-repository-dialog";
+import RenameBranchDialog from "./rename-branch-dialog";
 import BringChangesDialog from "./switch-branch-dialog";
 
 type WorkspaceHeaderProps = {
@@ -61,7 +74,11 @@ export default function WorkspaceHeader({
   const [isBranchComboboxOpen, setIsBranchComboboxOpen] = useState(false);
   const [isPublishRepositoryDialogOpen, setIsPublishRepositoryDialogOpen] =
     useState(false);
-  const [bringChangesDialogOpen, setBringChangesDialogOpen] =
+  const [isBringChangesDialogOpen, setIsBringChangesDialogOpen] =
+    useState<boolean>(false);
+  const [isRenameBranchDialogOpen, setIsRenameBranchDialogOpen] =
+    useState<boolean>(false);
+  const [isDeleteBranchDialogOpen, setIsDeleteBranchDialogOpen] =
     useState<boolean>(false);
   const [targetBranch, setTargetBranch] = useState<string>("");
 
@@ -131,7 +148,7 @@ export default function WorkspaceHeader({
       return;
     }
     setTargetBranch(value);
-    setBringChangesDialogOpen(true);
+    setIsBringChangesDialogOpen(true);
   }
 
   const { mutate: switchBranch, isPending: isSwitching } = useMutation({
@@ -213,6 +230,49 @@ export default function WorkspaceHeader({
               </Button>
             </ComboboxContent>
           </Combobox>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  aria-label="Rename or delete branch"
+                  title="Rename or delete branch"
+                  variant="ghost"
+                  size={"icon-sm"}
+                  className="text-muted-foreground"
+                />
+              }
+            >
+              <PencilLine className="size-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="max-w-48 truncate">
+                  {currentBranch?.name}
+                </DropdownMenuLabel>
+                <DropdownMenuItem
+                  disabled={!!currentBranch?.upstream}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsRenameBranchDialogOpen(true);
+                  }}
+                >
+                  <Pencil className="size-3" />
+                  <span>Rename branch</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsDeleteBranchDialogOpen(true);
+                  }}
+                >
+                  <Trash className="size-3" />
+                  <span>Delete branch</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -366,8 +426,8 @@ export default function WorkspaceHeader({
         </div>
       </div>
       <BringChangesDialog
-        open={bringChangesDialogOpen}
-        onOpenChange={setBringChangesDialogOpen}
+        open={isBringChangesDialogOpen}
+        onOpenChange={setIsBringChangesDialogOpen}
         selectedRepository={selectedRepository}
         currentBranch={currentBranch}
         targetBranch={targetBranch}
@@ -383,6 +443,18 @@ export default function WorkspaceHeader({
         open={isPublishRepositoryDialogOpen}
         onOpenChange={setIsPublishRepositoryDialogOpen}
         selectedRepository={selectedRepository}
+      />
+      <RenameBranchDialog
+        open={isRenameBranchDialogOpen}
+        onOpenChange={setIsRenameBranchDialogOpen}
+        selectedRepository={selectedRepository}
+        currentBranch={currentBranch}
+      />
+      <DeleteBranchDialog
+        open={isDeleteBranchDialogOpen}
+        onOpenChange={setIsDeleteBranchDialogOpen}
+        selectedRepository={selectedRepository}
+        currentBranch={currentBranch}
       />
       {errorDialog}
     </>

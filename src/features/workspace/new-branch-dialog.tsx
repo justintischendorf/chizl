@@ -27,7 +27,7 @@ import { refreshBranches } from "../../lib/refresh-branches";
 import { RepositoryProps } from "../../lib/repositories";
 import { createNewBranch } from "../../lib/tauri";
 
-type NewBranchProps = {
+type NewBranchDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedRepository: RepositoryProps;
@@ -41,7 +41,7 @@ export default function NewBranchDialog({
   selectedRepository,
   repositoryBranches,
   currentBranch,
-}: NewBranchProps) {
+}: NewBranchDialogProps) {
   const [name, setName] = useState<string>("");
   const [isCreating, setIsCreating] = useState<boolean>(false);
   const [base, setBase] = useState<string | null>(null);
