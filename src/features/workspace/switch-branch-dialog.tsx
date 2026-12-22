@@ -44,8 +44,6 @@ export default function SwitchBranchDialog({
       mutationFn: (branch: string) =>
         switchBranchBringChanges(selectedRepository.path, branch),
       onSuccess: (conflicts) => {
-        refreshBranches(selectedRepository.path);
-        onOpenChange(false);
         if (conflicts) {
           toast.add({
             type: "warning",
@@ -54,17 +52,21 @@ export default function SwitchBranchDialog({
         }
       },
       onError: (e) => showError("Could not switch branch", e),
+      onSettled: () => {
+        onOpenChange(false);
+        return refreshBranches(selectedRepository.path);
+      },
     });
 
   const { mutate: leaveChanges, isPending: isLeaveChangesSwitching } =
     useMutation({
       mutationFn: (branch: string) =>
         switchBranchLeaveChanges(selectedRepository.path, branch),
-      onSuccess: () => {
-        refreshBranches(selectedRepository.path);
-        onOpenChange(false);
-      },
       onError: (e) => showError("Could not switch branch", e),
+      onSettled: () => {
+        onOpenChange(false);
+        return refreshBranches(selectedRepository.path);
+      },
     });
 
   return (

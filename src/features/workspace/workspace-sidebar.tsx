@@ -47,7 +47,6 @@ import {
 import useErrorToast from "../../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../../hooks/use-repositories";
 import { queryClient } from "../../lib/query-client";
-import { refreshBranches } from "../../lib/refresh-branches";
 import { removeRepository, RepositoryProps } from "../../lib/repositories";
 import { Branch } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
@@ -76,11 +75,9 @@ export default function WorkspaceSidebar({
 
   const { mutate: remove, isPending: isRemoving } = useMutation({
     mutationFn: () => removeRepository(selectedRepository.path),
-    onSuccess: () => {
-      refreshBranches(selectedRepository.path);
-      queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-    },
     onError: (e) => showError(`Could not remove ${selectedRepository.name}`, e),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: repositoriesQueryKey }),
   });
 
   return (

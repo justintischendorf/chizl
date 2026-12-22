@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import {
   CircleExclamationPoint,
@@ -84,7 +85,6 @@ export default function CreateNewRepositoryDialog({
     useState<GitIgnoreOption>("none");
   const [licenseOption, setLicenseOption] = useState<LicenseOption>("none");
   const [isWithReadme, setIsWithReadme] = useState<boolean>(false);
-  const [isCreating, setIsCreating] = useState<boolean>(false);
   const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
     null,
   );
@@ -98,7 +98,6 @@ export default function CreateNewRepositoryDialog({
     setGitIgnoreOption("none");
     setLicenseOption("none");
     setIsWithReadme(false);
-    setIsCreating(false);
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -119,7 +118,25 @@ export default function CreateNewRepositoryDialog({
     }
   }
 
-  async function handleCreate() {
+  const { mutate: create, isPending: isCreating } = useMutation({
+    mutationFn: async () => {
+      const createdPath = await initializeNewRepository(
+        path.trim(),
+        name.trim(),
+        gitIgnoreOption,
+        licenseOption,
+        isWithReadme,
+      );
+      await addRepository({ path: createdPath, name: name.trim() });
+    },
+    onError: (e) => showError("Failed to create new repository", e),
+    onSettled: () => {
+      handleOpenChange(false);
+      return queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
+    },
+  });
+
+  function handleCreate() {
     const isAlreadyAdded = repositories.some(
       (repo) => normalizePath(repo.path) === targetPath,
     );
@@ -133,22 +150,7 @@ export default function CreateNewRepositoryDialog({
       return;
     }
 
-    try {
-      setIsCreating(true);
-      const createdPath = await initializeNewRepository(
-        path.trim(),
-        name.trim(),
-        gitIgnoreOption,
-        licenseOption,
-        isWithReadme,
-      );
-      await addRepository({ path: createdPath, name: name.trim() });
-      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-    } catch (e) {
-      showError("Failed to create new repository", e);
-    } finally {
-      handleOpenChange(false);
-    }
+    create();
   }
 
   return (

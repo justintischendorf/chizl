@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 
@@ -23,7 +24,6 @@ export default function CommitForm({
 }: CommitFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [isCommitting, setIsCommitting] = useState<boolean>(false);
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -32,23 +32,13 @@ export default function CommitForm({
     setDescription("");
   }
 
-  async function handleCommit() {
-    setIsCommitting(true);
-    try {
-      await commitChanges(
-        selectedRepository.path,
-        toBeCommitted,
-        title,
-        description,
-      );
-      await refreshBranches(selectedRepository.path);
-      resetStates();
-    } catch (e) {
-      showError("Failed to commit changes", e);
-    } finally {
-      setIsCommitting(false);
-    }
-  }
+  const { mutate: commit, isPending: isCommitting } = useMutation({
+    mutationFn: () =>
+      commitChanges(selectedRepository.path, toBeCommitted, title, description),
+    onSuccess: () => resetStates(),
+    onError: (e) => showError("Failed to commit changes", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
+  });
 
   return (
     <div className="flex h-1/4 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
@@ -89,7 +79,7 @@ export default function CommitForm({
           className={isCommitting ? "disabled:opacity-100" : undefined}
           onClick={(e) => {
             e.preventDefault();
-            handleCommit();
+            commit();
           }}
         >
           {isCommitting ? (

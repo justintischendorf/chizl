@@ -38,11 +38,11 @@ export default function DeleteBranchDialog({
         currentBranch!.name,
         !!currentBranch?.upstream,
       ),
-    onSuccess: () => {
-      refreshBranches(selectedRepository.path);
-      onOpenChange(false);
-    },
     onError: (e) => showError("Could not delete branch", e),
+    onSettled: () => {
+      onOpenChange(false);
+      return refreshBranches(selectedRepository.path);
+    },
   });
 
   return (

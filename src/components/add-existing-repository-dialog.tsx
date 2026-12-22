@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open as openFinder } from "@tauri-apps/plugin-dialog";
 import { FolderCode, FolderUp, Info } from "lucide-react";
@@ -41,7 +42,6 @@ export default function AddExistingRepositoryDialog({
   repositories,
 }: AddExistingRepositoryProps) {
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [isAdding, setIsAdding] = useState<boolean>(false);
   const [path, setPath] = useState<string>("");
   const name: string = getBaseName(path.trim());
 
@@ -50,7 +50,6 @@ export default function AddExistingRepositoryDialog({
   function resetStates() {
     setPath("");
     setIsDragging(false);
-    setIsAdding(false);
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -71,7 +70,19 @@ export default function AddExistingRepositoryDialog({
     }
   }
 
-  async function handleAdd() {
+  const { mutate: add, isPending: isAdding } = useMutation({
+    mutationFn: async () => {
+      const addedPath = await addExistingRepository(path.trim());
+      await addRepository({ path: addedPath, name: getBaseName(addedPath) });
+    },
+    onError: (e) => showError("Failed to add repository", e),
+    onSettled: () => {
+      handleOpenChange(false);
+      return queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
+    },
+  });
+
+  function handleAdd() {
     const isAlreadyAdded = repositories.some(
       (repo) => normalizePath(repo.path) === normalizePath(path.trim()),
     );
@@ -85,16 +96,7 @@ export default function AddExistingRepositoryDialog({
       return;
     }
 
-    try {
-      setIsAdding(true);
-      const addedPath = await addExistingRepository(path.trim());
-      await addRepository({ path: addedPath, name: getBaseName(addedPath) });
-      await queryClient.invalidateQueries({ queryKey: repositoriesQueryKey });
-    } catch (e) {
-      showError("Failed to add repository", e);
-    } finally {
-      handleOpenChange(false);
-    }
+    add();
   }
 
   useEffect(() => {

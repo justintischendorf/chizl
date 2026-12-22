@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { GitBranch } from "lucide-react";
 import { useState } from "react";
 
@@ -43,10 +44,12 @@ export default function NewBranchDialog({
   currentBranch,
 }: NewBranchDialogProps) {
   const [name, setName] = useState<string>("");
-  const [isCreating, setIsCreating] = useState<boolean>(false);
   const [base, setBase] = useState<string | null>(null);
   const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(
     null,
+  );
+  const isAlreadyExisting = !!repositoryBranches?.some(
+    (branch) => branch.toLowerCase() === name.trim().toLowerCase(),
   );
 
   const { showError, errorDialog } = useErrorToast();
@@ -54,7 +57,6 @@ export default function NewBranchDialog({
   function resetStates() {
     setName("");
     setBase(null);
-    setIsCreating(false);
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -64,34 +66,19 @@ export default function NewBranchDialog({
     onOpenChange(nextOpen);
   }
 
-  async function handleCreate() {
-    const isAlreadyExisting = repositoryBranches?.some(
-      (newName) => newName.trim().toLowerCase() === name.trim().toLowerCase(),
-    );
-
-    if (isAlreadyExisting) {
-      handleOpenChange(false);
-      toast.add({
-        type: "error",
-        title: "Branch already exists",
-      });
-      return;
-    }
-
-    try {
-      setIsCreating(true);
-      await createNewBranch(
+  const { mutate: create, isPending: isCreating } = useMutation({
+    mutationFn: () =>
+      createNewBranch(
         selectedRepository.path,
         name.trim(),
         base ?? currentBranch ?? "",
-      );
-      await refreshBranches(selectedRepository.path);
-    } catch (e) {
-      showError("Failed to create new branch", e);
-    } finally {
+      ),
+    onError: (e) => showError("Failed to create new branch", e),
+    onSettled: () => {
       handleOpenChange(false);
-    }
-  }
+      return refreshBranches(selectedRepository.path);
+    },
+  });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -111,7 +98,12 @@ export default function NewBranchDialog({
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            handleCreate();
+            if (isAlreadyExisting) {
+              handleOpenChange(false);
+              toast.add({ type: "error", title: "Branch already exists" });
+              return;
+            }
+            create();
           }}
         >
           <div className="flex flex-col gap-4">

@@ -36,19 +36,25 @@ export default function RenameBranchDialog({
 
   const { showError, errorDialog } = useErrorToast();
 
+  function resetStates() {
+    setName("");
+  }
+
   function handleOpenChange(nextOpen: boolean) {
-    setName(nextOpen ? (currentBranch?.name ?? "") : "");
+    if (!nextOpen) {
+      resetStates();
+    }
     onOpenChange(nextOpen);
   }
 
   const { mutate: rename, isPending: isRenaming } = useMutation({
     mutationFn: () =>
       renameBranch(selectedRepository.path, currentBranch!.name, name.trim()),
-    onSuccess: () => {
-      refreshBranches(selectedRepository.path);
-      handleOpenChange(false);
-    },
     onError: (e) => showError("Could not rename branch", e),
+    onSettled: () => {
+      handleOpenChange(false);
+      return refreshBranches(selectedRepository.path);
+    },
   });
 
   return (

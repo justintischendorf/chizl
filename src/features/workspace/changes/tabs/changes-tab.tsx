@@ -61,18 +61,14 @@ export default function ChangesTab({
 
   const { mutate: stash, isPending: isStashing } = useMutation({
     mutationFn: () => stashChanges(selectedRepository.path),
-    onSuccess: () => {
-      refreshBranches(selectedRepository.path);
-    },
     onError: (e) => showError("Could not stash changes", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
   });
 
   const { mutate: discard, isPending: isDiscarding } = useMutation({
     mutationFn: () => discardChanges(selectedRepository.path),
-    onSuccess: () => {
-      refreshBranches(selectedRepository.path);
-    },
     onError: (e) => showError("Could not discard changes", e),
+    onSettled: () => refreshBranches(selectedRepository.path),
   });
 
   return (
