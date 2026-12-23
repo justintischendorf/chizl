@@ -87,6 +87,7 @@
 
 :root {
   --app-background-image: url("./assets/space-background.svg");
+  --radius: 0.5rem;
 }
 
 body {
