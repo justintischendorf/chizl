@@ -53,14 +53,15 @@
 
 Open the **[latest release](https://github.com/justintischendorf/chizl/releases/latest)**, scroll down to **Assets** and download the file for your system.
 
-| System                              | File                             | How to install                                    |
-| ----------------------------------- | -------------------------------- | ------------------------------------------------- |
-| macOS (Apple Silicon, M1 and newer) | `Chizl_<version>_aarch64.dmg`    | Open it and drag Chizl into **Applications**      |
-| macOS (Intel)                       | `Chizl_<version>_x64.dmg`        | Open it and drag Chizl into **Applications**      |
-| Windows                             | `Chizl_<version>_x64-setup.exe`  | Run it and follow the installer                   |
-| Linux (any distribution)            | `Chizl_<version>_amd64.AppImage` | Make it executable with `chmod +x`, then run it   |
-| Ubuntu, Debian                      | `Chizl_<version>_amd64.deb`      | `sudo apt install ./Chizl_<version>_amd64.deb`    |
-| Fedora, openSUSE                    | `Chizl-<version>-1.x86_64.rpm`   | `sudo dnf install ./Chizl-<version>-1.x86_64.rpm` |
+| System                              | File                             | How to install                                       |
+| ----------------------------------- | -------------------------------- | ---------------------------------------------------- |
+| macOS (Apple Silicon, M1 and newer) | `Chizl_<version>_aarch64.dmg`    | Open it and drag Chizl into **Applications**         |
+| macOS (Intel)                       | `Chizl_<version>_x64.dmg`        | Open it and drag Chizl into **Applications**         |
+| Windows                             | `Chizl_<version>_x64-setup.exe`  | Run it and follow the installer                      |
+| Linux (most distributions)          | `Chizl_<version>_amd64.AppImage` | Make it executable with `chmod +x`, then run it      |
+| Ubuntu, Debian                      | `Chizl_<version>_amd64.deb`      | `sudo apt install ./Chizl_<version>_amd64.deb`       |
+| Fedora                              | `Chizl-<version>-1.x86_64.rpm`   | `sudo dnf install ./Chizl-<version>-1.x86_64.rpm`    |
+| openSUSE                            | `Chizl-<version>-1.x86_64.rpm`   | `sudo zypper install ./Chizl-<version>-1.x86_64.rpm` |
 
 Not sure which Mac you have? Open the **Apple menu → About This Mac**. If it says **Chip: Apple M…**, take Apple Silicon, otherwise Intel.
 
@@ -76,7 +77,7 @@ Chizl is not signed with a paid Apple or Microsoft certificate yet, so your syst
 - **Windows:** click **More info → Run anyway** in the SmartScreen dialog.
 - **Linux:** nothing to do.
 
-After that, updates install from inside the app without any warning. On Linux, in-app updates work with the AppImage. If you installed the `.deb` or `.rpm`, download and install the new package from the releases page instead.
+After that, updates install from inside the app. On Linux with the `.deb` or `.rpm`, you'll be asked for your password.
 
 ## Roadmap
 
