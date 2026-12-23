@@ -36,8 +36,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
           </p>
           <div className="mt-10 flex flex-col items-baseline gap-2">
             <p className="text-sm text-muted-foreground">Start locally</p>
-            <div className="rounded-xl border border-border bg-muted">
-              <Separator />
+            <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-muted">
               <Button
                 type="button"
                 aria-label="Create repository"
@@ -47,7 +46,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                   e.preventDefault();
                   setIsCreateNewRepositoryOpen(true);
                 }}
-                className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
@@ -64,6 +63,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                 </div>
                 <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
               </Button>
+              <Separator />
               <Button
                 type="button"
                 aria-label="Open add existing repository dialog"
@@ -73,7 +73,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                   e.preventDefault();
                   setIsAddExistingRepositoryOpen(true);
                 }}
-                className="group flex h-15 w-120 flex-row items-center justify-between gap-0 hover:bg-foreground/5"
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">

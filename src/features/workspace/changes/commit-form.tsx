@@ -41,7 +41,7 @@ export default function CommitForm({
   });
 
   return (
-    <div className="flex h-1/4 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
+    <div className="mt-2 flex h-1/4 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
       <Input
         required
         id="commit-title"
