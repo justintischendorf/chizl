@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
+import { ProfileProps } from "./profiles";
 import { normalizePath } from "./repositories";
 
 // -------------------------------------------------------------------> Types
@@ -176,4 +177,10 @@ export function deleteBranch(
   onRemote: boolean,
 ): Promise<string> {
   return invoke<string>("delete_branch", { path, branch, onRemote });
+}
+
+// -------------------------------------------------------------------> Profiles
+
+export function getCurrentProfile(): Promise<ProfileProps> {
+  return invoke<ProfileProps>("get_current_profile");
 }

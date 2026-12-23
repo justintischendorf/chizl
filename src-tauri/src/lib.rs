@@ -2,7 +2,7 @@ mod commands;
 mod git;
 mod models;
 
-use commands::{branch, repository};
+use commands::{branch, profile, repository};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -35,6 +35,7 @@ pub fn run() {
             branch::discard_stash,
             branch::rename_branch,
             branch::delete_branch,
+            profile::get_current_profile,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
