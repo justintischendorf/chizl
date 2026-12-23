@@ -127,6 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Layout and css variables (#35)
   - Define missing css variables
   - Responsive widths and header background
+- Nested remove repository button
 
 ### Refactor
 
@@ -140,6 +141,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use mutation (#33)
   - Migrate to tanstack mutation
   - Turn off auto correct, auto capitalize and spell check on input field
+
+### Documentation
+
+- Readme with screenshots
 
 ### Dependencies
 
@@ -164,6 +169,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Rename LICENCE to LICENSE and format files
   - Add aggregate CI job for required status check
 - Group changelog by commit type (#18)
+- Prepare v1.0.0
+
+### Other
+
+- Ad-hoc sign macos bundle
 
 [1.0.0]: https://github.com/justintischendorf/chizl/compare/v0.1.0..v1.0.0
 
