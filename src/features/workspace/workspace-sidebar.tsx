@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   ChevronRight,
   CloudDownload,
+  Cog,
   FolderOpen,
   FolderPlus,
   GitBranch,
@@ -46,15 +47,19 @@ import {
 } from "../../components/ui/sidebar";
 import useErrorToast from "../../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../../hooks/use-repositories";
+import { ProfileProps } from "../../lib/profiles";
 import { queryClient } from "../../lib/query-client";
 import { removeRepository, RepositoryProps } from "../../lib/repositories";
 import { Branch } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
+import { SettingsDialog } from "./settings/settings-dialog";
 
 type WorkspaceSidebarProps = {
   repositories: RepositoryProps[];
   selectedRepository: RepositoryProps;
   currentBranches: (Branch | null | undefined)[];
+  profiles: ProfileProps[] | undefined;
+  currentProfile: ProfileProps | undefined;
   onSelect: (path: string) => void;
 };
 
@@ -62,8 +67,11 @@ export default function WorkspaceSidebar({
   repositories,
   selectedRepository,
   currentBranches,
+  profiles,
+  currentProfile,
   onSelect,
 }: WorkspaceSidebarProps) {
+  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
     useState(false);
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
@@ -202,29 +210,57 @@ export default function WorkspaceSidebar({
         <SidebarGroup />
       </SidebarContent>
       <Separator />
-      <SidebarFooter className="gap-1">
-        <span className="px-2 text-xxs text-muted-foreground">
-          Committing as
-        </span>
+      <SidebarFooter>
+        <div className="flex items-center justify-between">
+          <span className="px-2 text-xxs text-muted-foreground">
+            Committing as
+          </span>
+          <Button
+            type="button"
+            aria-label="Open settings"
+            title="Open settings"
+            variant={"ghost"}
+            size={"icon-xs"}
+            className="text-muted-foreground hover:text-foreground"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsSettingsDialogOpen(true);
+            }}
+          >
+            <Cog className="size-4 shrink-0" />
+          </Button>
+        </div>
         <Button
           type="button"
           aria-label="Change commit identity"
           title="Change commit identity"
           variant={"ghost"}
-          className="group/commit h-auto w-full justify-start gap-2.5 px-2 py-2 text-left"
+          className="group/commit h-auto w-full justify-start gap-2.5 px-2 pb-2 text-left"
         >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs font-medium text-primary-emphasis">
-            TU
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs text-primary-emphasis">
+            {currentProfile?.name.slice(0, 2).toUpperCase()}
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-xs text-foreground">Test User</span>
+            <span className="truncate text-xs text-foreground">
+              {currentProfile?.name}
+            </span>
             <span className="truncate text-xxs text-muted-foreground">
-              test@example.com
+              {currentProfile?.email}
             </span>
           </span>
           <ChevronRight className="size-3.5 text-muted-foreground transition-all duration-150 ease-in-out group-hover/commit:translate-x-1" />
         </Button>
       </SidebarFooter>
+      <SettingsDialog
+        open={isSettingsDialogOpen}
+        onOpenChange={setIsSettingsDialogOpen}
+        profiles={profiles}
+        currentProfile={currentProfile}
+        onError={(title, error) => {
+          setIsSettingsDialogOpen(false);
+          showError(title, error);
+        }}
+      />
       <AddExistingRepositoryDialog
         open={isAddExistingRepositoryOpen}
         onOpenChange={setIsAddExistingRepositoryOpen}
