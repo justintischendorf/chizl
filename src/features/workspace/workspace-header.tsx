@@ -132,11 +132,11 @@ export default function WorkspaceHeader({
 
   return (
     <>
-      <div className="flex h-12 shrink-0 items-center justify-between gap-1 border-b border-border bg-foreground/3 pr-4 pl-2 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-1 border-b border-border bg-background/30 pr-4 pl-2 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
         <div className="flex items-center gap-1">
           <SidebarTrigger className="text-muted-foreground" />
           <div className="flex items-center gap-2">
-            <span className="max-w-25 truncate text-xs">
+            <span className="max-w-25 truncate text-xs lg:max-w-48 xl:max-w-64">
               {selectedRepository.name}
             </span>
             <span className="text-xs text-muted-foreground/50">/</span>
