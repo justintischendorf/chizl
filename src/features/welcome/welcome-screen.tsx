@@ -46,7 +46,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                   e.preventDefault();
                   setIsCreateNewRepositoryOpen(true);
                 }}
-                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued"
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued lg:w-150"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
@@ -73,7 +73,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                   e.preventDefault();
                   setIsAddExistingRepositoryOpen(true);
                 }}
-                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued"
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued lg:w-150"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">

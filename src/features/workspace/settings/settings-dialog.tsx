@@ -75,9 +75,9 @@ export function SettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="overflow-hidden p-0 md:max-h-125 md:max-w-175 lg:max-w-200">
+      <DialogContent className="max-h-125 overflow-hidden p-0 sm:max-w-175 lg:max-w-200">
         <SidebarProvider className="items-start">
-          <Sidebar collapsible="none" className="hidden md:flex">
+          <Sidebar collapsible="none">
             <SidebarContent>
               <SidebarGroup>
                 <SidebarGroupContent>
