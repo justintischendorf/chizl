@@ -184,3 +184,10 @@ export function deleteBranch(
 export function getCurrentProfile(): Promise<ProfileProps> {
   return invoke<ProfileProps>("get_current_profile");
 }
+
+export function switchProfile(
+  name: string,
+  email: string,
+): Promise<ProfileProps> {
+  return invoke<ProfileProps>("switch_profile", { name, email });
+}

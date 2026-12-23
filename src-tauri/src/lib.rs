@@ -36,6 +36,7 @@ pub fn run() {
             branch::rename_branch,
             branch::delete_branch,
             profile::get_current_profile,
+            profile::switch_profile,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
