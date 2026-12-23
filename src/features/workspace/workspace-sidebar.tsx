@@ -194,31 +194,6 @@ export default function WorkspaceSidebar({
                       <span className="max-w-[90%] truncate text-xs text-foreground">
                         {repo.name}
                       </span>
-                      {repo.path === selectedRepository.path && (
-                        <Button
-                          type="button"
-                          aria-label={"Remove repository"}
-                          title={"Remove repository"}
-                          variant={"ghost"}
-                          disabled={isRemoving}
-                          aria-busy={isRemoving}
-                          size={"xs"}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setAlertDialogOpen(true);
-                          }}
-                          className={cn(
-                            "absolute top-2 right-2",
-                            isRemoving && "disabled:opacity-100",
-                          )}
-                        >
-                          {isRemoving ? (
-                            <BouncingDots className="w-2.5 lg:w-6" />
-                          ) : (
-                            <X className="size-5 shrink-0" />
-                          )}
-                        </Button>
-                      )}
                     </div>
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />
@@ -229,6 +204,31 @@ export default function WorkspaceSidebar({
                   </div>
                 </div>
               </SidebarMenuButton>
+              {repo.path === selectedRepository.path && (
+                <Button
+                  type="button"
+                  aria-label={"Remove repository"}
+                  title={"Remove repository"}
+                  variant={"ghost"}
+                  disabled={isRemoving}
+                  aria-busy={isRemoving}
+                  size={"xs"}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setAlertDialogOpen(true);
+                  }}
+                  className={cn(
+                    "absolute top-2 right-2",
+                    isRemoving && "disabled:opacity-100",
+                  )}
+                >
+                  {isRemoving ? (
+                    <BouncingDots className="w-2.5 lg:w-6" />
+                  ) : (
+                    <X className="size-3 shrink-0" />
+                  )}
+                </Button>
+              )}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
