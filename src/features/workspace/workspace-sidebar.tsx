@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   ChevronRight,
   CloudDownload,
+  Cog,
   FolderOpen,
   FolderPlus,
   GitBranch,
@@ -26,6 +27,15 @@ import {
 import { BouncingDots } from "../../components/ui/bouncing-dots";
 import Button from "../../components/ui/button";
 import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "../../components/ui/command";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -44,17 +54,22 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "../../components/ui/sidebar";
+import { currentProfileQueryKey } from "../../hooks/use-current-profile";
 import useErrorToast from "../../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../../hooks/use-repositories";
+import { ProfileProps } from "../../lib/profiles";
 import { queryClient } from "../../lib/query-client";
 import { removeRepository, RepositoryProps } from "../../lib/repositories";
-import { Branch } from "../../lib/tauri";
+import { Branch, switchProfile } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
+import { SettingsDialog } from "./settings/settings-dialog";
 
 type WorkspaceSidebarProps = {
   repositories: RepositoryProps[];
   selectedRepository: RepositoryProps;
   currentBranches: (Branch | null | undefined)[];
+  profiles: ProfileProps[] | undefined;
+  currentProfile: ProfileProps | undefined;
   onSelect: (path: string) => void;
 };
 
@@ -62,14 +77,19 @@ export default function WorkspaceSidebar({
   repositories,
   selectedRepository,
   currentBranches,
+  profiles,
+  currentProfile,
   onSelect,
 }: WorkspaceSidebarProps) {
+  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
     useState(false);
   const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
     useState(false);
   const [isCloneRepositoryOpen, setIsCloneRepositoryOpen] = useState(false);
   const [alertDialogOpen, setAlertDialogOpen] = useState<boolean>(false);
+  const [isSwitchProfileOpen, setIsSwitchProfileOpen] =
+    useState<boolean>(false);
 
   const { showError, errorDialog } = useErrorToast();
 
@@ -78,6 +98,18 @@ export default function WorkspaceSidebar({
     onError: (e) => showError(`Could not remove ${selectedRepository.name}`, e),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: repositoriesQueryKey }),
+  });
+
+  const { mutate: switchProfiles, isPending: isSwitching } = useMutation({
+    mutationFn: async ({ name, email }: ProfileProps) =>
+      switchProfile(name, email),
+    onError: (e) => showError("Failed to switch profile", e),
+    onSettled: () => {
+      setIsSwitchProfileOpen(false);
+      return queryClient.invalidateQueries({
+        queryKey: currentProfileQueryKey(),
+      });
+    },
   });
 
   return (
@@ -189,7 +221,7 @@ export default function WorkspaceSidebar({
                     </div>
                     <div className="flex min-w-0 items-center gap-1">
                       <GitBranch className="text-muted-foreground" />
-                      <span className="truncate font-mono text-xxs text-muted-foreground">
+                      <span className="truncate text-xxs text-muted-foreground">
                         {currentBranches[index]?.name}
                       </span>
                     </div>
@@ -202,29 +234,113 @@ export default function WorkspaceSidebar({
         <SidebarGroup />
       </SidebarContent>
       <Separator />
-      <SidebarFooter className="gap-1">
-        <span className="px-2 text-xxs text-muted-foreground">
-          Committing as
-        </span>
-        <Button
-          type="button"
-          aria-label="Change commit identity"
-          title="Change commit identity"
-          variant={"ghost"}
-          className="group/commit h-auto w-full justify-start gap-2.5 px-2 py-2 text-left"
-        >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs font-medium text-primary-emphasis">
-            TU
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-xs text-foreground">Test User</span>
-            <span className="truncate font-mono text-xxs text-muted-foreground">
-              test@example.com
-            </span>
-          </span>
-          <ChevronRight className="size-3.5 text-muted-foreground transition-all duration-150 ease-in-out group-hover/commit:translate-x-1" />
-        </Button>
+      <SidebarFooter>
+        {isSwitching ? (
+          <div className="flex h-full w-full items-center justify-center py-8">
+            <BouncingDots className="w-10" />
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between">
+              <span className="px-2 text-xxs text-muted-foreground">
+                Committing as
+              </span>
+              <Button
+                type="button"
+                aria-label="Open settings"
+                title="Open settings"
+                variant={"ghost"}
+                size={"icon-xs"}
+                className="text-muted-foreground hover:text-foreground"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsSettingsDialogOpen(true);
+                }}
+              >
+                <Cog className="size-4 shrink-0" />
+              </Button>
+            </div>
+            <div className="flex flex-col gap-4">
+              <Button
+                type="button"
+                aria-label="Switch profile"
+                title="Switch profile"
+                variant={"ghost"}
+                disabled={isSwitching}
+                aria-busy={isSwitching}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsSwitchProfileOpen(true);
+                }}
+                className={cn(
+                  "group/commit h-auto w-full justify-start gap-2.5 px-2 pb-2 text-left",
+                  isSwitching && "disabled:opacity-100",
+                )}
+              >
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs text-primary-emphasis">
+                  {currentProfile?.name.slice(0, 2).toUpperCase()}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-xs text-foreground">
+                    {currentProfile?.name}
+                  </span>
+                  <span className="truncate text-xxs text-muted-foreground">
+                    {currentProfile?.email}
+                  </span>
+                </span>
+                <ChevronRight className="size-3.5 text-muted-foreground transition-all duration-150 ease-in-out group-hover/commit:translate-x-1" />
+              </Button>
+              <CommandDialog
+                open={isSwitchProfileOpen}
+                onOpenChange={setIsSwitchProfileOpen}
+              >
+                <Command>
+                  <CommandInput placeholder="Type a profile to search..." />
+                  <CommandList>
+                    <CommandEmpty>No profiles found.</CommandEmpty>
+                    <CommandGroup heading="Profiles">
+                      {profiles?.map((profile) => (
+                        <CommandItem
+                          key={`${profile.name}<${profile.email}>`}
+                          value={`${profile.name} ${profile.email}`}
+                          onSelect={() => {
+                            switchProfiles(profile);
+                            setIsSwitchProfileOpen(false);
+                          }}
+                        >
+                          <div className="flex w-full items-center justify-center gap-2">
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs text-primary-emphasis">
+                              {profile?.name.slice(0, 2).toUpperCase()}
+                            </span>
+                            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                              <span className="truncate text-sm text-foreground">
+                                {profile?.name}
+                              </span>
+                              <span className="truncate text-xs text-muted-foreground">
+                                {profile?.email}
+                              </span>
+                            </span>
+                          </div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </CommandDialog>
+            </div>
+          </>
+        )}
       </SidebarFooter>
+      <SettingsDialog
+        open={isSettingsDialogOpen}
+        onOpenChange={setIsSettingsDialogOpen}
+        profiles={profiles}
+        currentProfile={currentProfile}
+        onError={(title, error) => {
+          setIsSettingsDialogOpen(false);
+          showError(title, error);
+        }}
+      />
       <AddExistingRepositoryDialog
         open={isAddExistingRepositoryOpen}
         onOpenChange={setIsAddExistingRepositoryOpen}

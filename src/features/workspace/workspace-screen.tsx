@@ -5,8 +5,10 @@ import { SidebarInset } from "../../components/ui/sidebar";
 import useChangedFiles from "../../hooks/use-changed-files";
 import useCurrentBranch from "../../hooks/use-current-branch";
 import useCurrentBranches from "../../hooks/use-current-branches";
+import useCurrentProfile from "../../hooks/use-current-profile";
 import useErrorToast from "../../hooks/use-error-toast";
 import useHasOrigin from "../../hooks/use-has-origin";
+import useProfiles from "../../hooks/use-profiles";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
 import useStash from "../../hooks/use-stash";
 import { RepositoryProps } from "../../lib/repositories";
@@ -47,6 +49,11 @@ export default function WorkspaceScreen({
     currentBranch?.name,
   );
 
+  const { data: profiles, error: profilesError } = useProfiles();
+
+  const { data: currentProfile, error: currentProfileError } =
+    useCurrentProfile();
+
   useEffect(() => {
     if (currentBranchError) {
       showError("Could not load current branch", currentBranchError);
@@ -66,6 +73,12 @@ export default function WorkspaceScreen({
     if (stashError) {
       showError("Could not load stash", stashError);
     }
+    if (profilesError) {
+      showError("Could not load profiles", profilesError);
+    }
+    if (currentProfileError) {
+      showError("Could not load current profiles", currentProfileError);
+    }
   }, [
     currentBranchError,
     repositoryBranchesError,
@@ -74,6 +87,8 @@ export default function WorkspaceScreen({
     showError,
     hasOriginError,
     stashError,
+    profilesError,
+    currentProfileError,
   ]);
 
   return (
@@ -82,6 +97,8 @@ export default function WorkspaceScreen({
         repositories={repositories}
         selectedRepository={selectedRepository}
         currentBranches={currentBranches}
+        profiles={profiles}
+        currentProfile={currentProfile}
         onSelect={setSelectedPath}
       />
       <SidebarInset className="min-h-0 min-w-0">

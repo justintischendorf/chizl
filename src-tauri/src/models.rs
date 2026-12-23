@@ -43,3 +43,9 @@ pub(crate) struct StashedFile {
     pub(crate) path: String,
     pub(crate) status: String,
 }
+
+#[derive(serde::Serialize)]
+pub(crate) struct Profile {
+    pub(crate) name: String,
+    pub(crate) email: String,
+}
