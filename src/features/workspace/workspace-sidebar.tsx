@@ -63,6 +63,7 @@ import { removeRepository, RepositoryProps } from "../../lib/repositories";
 import { Branch, switchProfile } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
 import { SettingsDialog } from "./settings/settings-dialog";
+import Updater from "./updater";
 
 type WorkspaceSidebarProps = {
   repositories: RepositoryProps[];
@@ -245,20 +246,23 @@ export default function WorkspaceSidebar({
               <span className="px-2 text-xxs text-muted-foreground">
                 Committing as
               </span>
-              <Button
-                type="button"
-                aria-label="Open settings"
-                title="Open settings"
-                variant={"ghost"}
-                size={"icon-xs"}
-                className="text-muted-foreground hover:text-foreground"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setIsSettingsDialogOpen(true);
-                }}
-              >
-                <Cog className="size-4 shrink-0" />
-              </Button>
+              <div className="flex items-center">
+                <Button
+                  type="button"
+                  aria-label="Open settings"
+                  title="Open settings"
+                  variant={"ghost"}
+                  size={"icon-xs"}
+                  className="text-muted-foreground hover:text-foreground"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsSettingsDialogOpen(true);
+                  }}
+                >
+                  <Cog className="size-4 shrink-0" />
+                </Button>
+                <Updater />
+              </div>
             </div>
             <div className="flex flex-col gap-4">
               <Button
