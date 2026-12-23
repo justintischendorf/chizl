@@ -1,0 +1,110 @@
+import { ChevronRight, FolderCode, Plus } from "lucide-react";
+import { useState } from "react";
+
+import AddExistingRepositoryDialog from "../../components/add-existing-repository-dialog";
+import CreateNewRepositoryDialog from "../../components/create-new-repository-dialog";
+import Button from "../../components/ui/button";
+import { Separator } from "../../components/ui/separator";
+import { RepositoryProps } from "../../lib/repositories";
+import CloneRepositoryForm from "./clone-repository-form";
+
+type WelcomeScreenProps = {
+  repositories: RepositoryProps[];
+};
+
+export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
+  const [isCreateNewRepositoryOpen, setIsCreateNewRepositoryOpen] =
+    useState(false);
+  const [isAddExistingRepositoryOpen, setIsAddExistingRepositoryOpen] =
+    useState(false);
+
+  return (
+    <main className="flex h-full w-full items-center overflow-hidden p-10 lg:p-15">
+      <div className="relative flex flex-row">
+        <div className="relative flex-2 pr-5">
+          <h1 className="flex flex-col text-4xl font-bold">
+            <span className="flex items-center gap-3 text-foreground">
+              Let's carve out
+            </span>
+            <span className="text-primary-emphasis">
+              your first repository.
+            </span>
+          </h1>
+          <p className="mt-5 text-muted-foreground">
+            Chizl doesn't know any repositories yet. Clone one, start something
+            new, or point it at a folder that's already under Git.
+          </p>
+          <div className="mt-10 flex flex-col items-baseline gap-2">
+            <p className="text-sm text-muted-foreground">Start locally</p>
+            <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-muted">
+              <Button
+                type="button"
+                aria-label="Create repository"
+                title="Create repository"
+                variant={"ghost"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsCreateNewRepositoryOpen(true);
+                }}
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued lg:w-150"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-primary-subdued p-2">
+                    <Plus className="size-4 text-primary-emphasis" />
+                  </div>
+                  <div className="flex flex-col items-start gap-0.5">
+                    <p className="text-sm text-foreground">
+                      Create a new repository
+                    </p>
+                    <span className="text-xs text-muted-foreground">
+                      Start fresh with a README, .gitignore, and license
+                    </span>
+                  </div>
+                </div>
+                <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
+              </Button>
+              <Separator />
+              <Button
+                type="button"
+                aria-label="Open add existing repository dialog"
+                title="Open add existing repository dialog"
+                variant={"ghost"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsAddExistingRepositoryOpen(true);
+                }}
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued lg:w-150"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg bg-primary-subdued p-2">
+                    <FolderCode className="size-4 text-primary-emphasis" />
+                  </div>
+                  <div className="flex flex-col items-start gap-0.5">
+                    <p className="text-sm text-foreground">
+                      Add an existing repository
+                    </p>
+                    <span className="text-xs text-muted-foreground">
+                      Pick a folder that already uses Git
+                    </span>
+                  </div>
+                </div>
+                <ChevronRight className="-translate-x-2 transition-all duration-150 ease-in-out group-hover:translate-x-0" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        <CloneRepositoryForm repositories={repositories} />
+      </div>
+      <CreateNewRepositoryDialog
+        open={isCreateNewRepositoryOpen}
+        onOpenChange={setIsCreateNewRepositoryOpen}
+        repositories={repositories}
+      />
+      <AddExistingRepositoryDialog
+        open={isAddExistingRepositoryOpen}
+        onOpenChange={setIsAddExistingRepositoryOpen}
+        repositories={repositories}
+      />
+    </main>
+  );
+}

@@ -1,10 +1,105 @@
 @import "tailwindcss";
 
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/Geist-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/GeistMono-VariableFont_wght.ttf") format("truetype");
+}
+
 @theme {
-  --color-bg: #000000;
-  --color-fg: #ffffff;
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+
+  --color-primary: #6555a8;
+  --color-primary-foreground: #faf7ff;
+  --color-primary-emphasis: #a69be1;
+
+  --color-secondary: #7866bc;
+  --color-secondary-foreground: #ffffff;
+
+  --color-muted: #0e0e0f;
+  --color-muted-subdued: #151516;
+  --color-muted-foreground: #a59bae;
+
+  --color-border: #1a1919;
+  --color-input: #161515;
+
+  --color-destructive: #bf0644;
+  --color-warning: #ff6c11;
+  --color-positive: #24cc78;
+
+  --color-popover: #0c0c0d;
+  --color-popover-foreground: #ffffff;
+
+  --color-ring: #ae84f5;
+
+  --color-accent: var(--color-muted-subdued);
+  --color-accent-foreground: var(--color-foreground);
+
+  --color-sidebar: var(--color-background);
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-accent: var(--color-muted-subdued);
+  --color-sidebar-accent-foreground: var(--color-foreground);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-ring);
+
+  --color-primary-subdued: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    var(--color-background)
+  );
+
+  --color-destructive-subdued: color-mix(
+    in srgb,
+    var(--color-destructive) 15%,
+    var(--color-background)
+  );
+
+  --color-warning-subdued: color-mix(
+    in srgb,
+    var(--color-warning) 15%,
+    var(--color-background)
+  );
+
+  --color-positive-subdued: color-mix(
+    in srgb,
+    var(--color-positive) 15%,
+    var(--color-background)
+  );
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+}
+
+:root {
+  --app-background-image: url("./assets/space-background.svg");
+  --radius: 0.5rem;
 }
 
 body {
-  @apply bg-bg;
+  @apply bg-background font-sans text-foreground;
+  background-image: var(--app-background-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+@theme {
+  --text-xxs: 0.6875rem;
+  --text-xxs--line-height: 1rem;
 }

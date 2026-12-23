@@ -3,5 +3,18 @@
   "identifier": "default",
   "description": "Capability for the main window",
   "windows": ["main"],
-  "permissions": ["core:default", "opener:default"]
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        { "path": "**", "app": "Visual Studio Code" },
+        { "path": "**", "app": "code" }
+      ]
+    },
+    "dialog:default",
+    "store:default"
+  ]
 }

@@ -1,7 +1,5 @@
 name: CI
 
-# Only on pull requests: the rulesets allow changes to main and develop
-# through pull requests only, so a run on push would test the same code twice.
 on:
   pull_request:
     branches: [main, develop]
@@ -52,7 +50,6 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
 
-      # System libraries Tauri needs to compile on Linux (WebKitGTK etc.)
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -96,8 +93,6 @@ jobs:
         working-directory: src-tauri
         run: cargo test --locked
 
-  # Single required status check for the rulesets on main and develop.
-  # Passes only if all jobs above passed.
   ci:
     name: CI
     if: always()

@@ -20,10 +20,22 @@ body = """
     ## [Unreleased]
 {% endif -%}
 {% for group, commits in commits | group_by(attribute="group") %}
-    ### {{ group | upper_first }}
-    {% for commit in commits %}
-        - {{ commit.message | split(pat="\n") | first | upper_first | trim }}\
-    {% endfor %}
+    ### {{ group | striptags | trim | upper_first }}
+
+    {% for commit in commits -%}
+        {% set_global items = [] -%}
+        {% for line in commit.body | default(value="") | split(pat="\n") -%}
+            {% if line is starting_with("* ") -%}
+                {% set_global items = items | concat(with=line | trim_start_matches(pat="* ") | upper_first | trim) -%}
+            {% endif -%}
+        {% endfor -%}
+        - {{ commit.message | split(pat="\n") | first | upper_first | trim }}
+        {% if items | length > 1 -%}
+            {% for item in items -%}
+                {{ "  " }}- {{ item }}
+            {% endfor -%}
+        {% endif -%}
+    {% endfor -%}
 {% endfor %}\n
 """
 # A Tera template to be rendered as the changelog's footer.
@@ -54,21 +66,25 @@ trim = true
 conventional_commits = true
 # Exclude commits that do not match the conventional commits specification.
 filter_unconventional = false
+commit_preprocessors = [
+  { pattern = '^feat: sidebar \(#17\)', replace = "feat: workspace header (#17)" },
+  { pattern = '(?m)^\* \w+(\([^)]*\))?!?: ', replace = "* " },
+]
 # An array of regex based parsers for extracting data from the commit message.
 # Assigns commits to groups.
 # Optionally sets the commit's scope and can decide to exclude commits from further processing.
 commit_parsers = [
-  { message = "^[a|A]dd", group = "Added" },
-  { message = "^[s|S]upport", group = "Added" },
-  { message = "^[r|R]emove", group = "Removed" },
-  { message = "^.*: add", group = "Added" },
-  { message = "^.*: support", group = "Added" },
-  { message = "^.*: remove", group = "Removed" },
-  { message = "^.*: delete", group = "Removed" },
-  { message = "^test", group = "Fixed" },
-  { message = "^fix", group = "Fixed" },
-  { message = "^.*: fix", group = "Fixed" },
-  { message = "^.*", group = "Changed" },
+  { message = "^feat", group = "<!-- 00 -->Features" },
+  { message = "^fix", group = "<!-- 01 -->Bug Fixes" },
+  { message = "^perf", group = "<!-- 02 -->Performance" },
+  { message = "^refactor", group = "<!-- 03 -->Refactor" },
+  { message = "^style", group = "<!-- 04 -->Styling" },
+  { message = "^docs", group = "<!-- 05 -->Documentation" },
+  { message = "^test", group = "<!-- 06 -->Tests" },
+  { message = "^chore\\(deps", group = "<!-- 07 -->Dependencies" },
+  { message = "^ci", group = "<!-- 08 -->CI" },
+  { message = "^chore", group = "<!-- 09 -->Miscellaneous" },
+  { message = ".*", group = "<!-- 10 -->Other" },
 ]
 # Prevent commits that are breaking from being excluded by commit parsers.
 filter_commits = false
