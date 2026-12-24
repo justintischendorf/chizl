@@ -48,7 +48,7 @@ export default function DeleteBranchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-120 lg:max-w-140">
-        <DialogHeader className="flex flex-row gap-5">
+        <DialogHeader className="flex min-w-0 flex-row gap-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subdued">
             <GitBranch className="size-5 shrink-0 text-primary-emphasis" />
           </span>

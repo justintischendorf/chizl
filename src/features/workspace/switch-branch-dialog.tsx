@@ -91,7 +91,7 @@ export default function SwitchBranchDialog({
           </div>
         </DialogHeader>
         <Separator />
-        <div className="flex w-full flex-col gap-2">
+        <div className="flex w-full min-w-0 flex-col gap-2">
           <Button
             type="button"
             aria-label={`Leave my changes on ${currentBranch?.name ?? "this branch"}`}
