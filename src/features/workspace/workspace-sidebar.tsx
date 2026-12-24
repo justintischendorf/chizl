@@ -53,6 +53,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "../../components/ui/sidebar";
 import { currentProfileQueryKey } from "../../hooks/use-current-profile";
 import useErrorToast from "../../hooks/use-error-toast";
@@ -92,6 +93,8 @@ export default function WorkspaceSidebar({
   const [isSwitchProfileOpen, setIsSwitchProfileOpen] =
     useState<boolean>(false);
 
+  const { state: sidebarState } = useSidebar();
+
   const { showError, errorDialog } = useErrorToast();
 
   const { mutate: remove, isPending: isRemoving } = useMutation({
@@ -114,11 +117,13 @@ export default function WorkspaceSidebar({
   });
 
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
       <SidebarHeader className="h-12 shrink-0 justify-center">
         <SidebarMenu className="flex flex-row">
-          <SidebarMenuItem className="flex w-full items-center justify-between">
-            <span className="text-xs text-muted-foreground">Repositories</span>
+          <SidebarMenuItem className="flex w-full items-center justify-between group-data-[collapsible=icon]:justify-center">
+            <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              Repositories
+            </span>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -172,64 +177,67 @@ export default function WorkspaceSidebar({
       <SidebarContent>
         <SidebarMenu>
           {repositories.map((repo, index) => (
-            <SidebarMenuItem key={repo.path}>
-              <SidebarMenuButton
-                type="button"
-                aria-current={repo.path === selectedRepository.path}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelect(repo.path);
-                }}
-                className={cn(
-                  "bg-transparent py-8 pr-4 transition-colors hover:bg-muted",
-                  repo.path === selectedRepository.path && "bg-muted",
-                )}
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
-                    {repo.name.slice(0, 2).toUpperCase()}
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <span className="max-w-[90%] truncate text-xs text-foreground">
-                        {repo.name}
-                      </span>
-                    </div>
-                    <div className="flex min-w-0 items-center gap-1">
-                      <GitBranch className="text-muted-foreground" />
-                      <span className="truncate text-xxs text-muted-foreground">
-                        {currentBranches[index]?.name}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </SidebarMenuButton>
-              {repo.path === selectedRepository.path && (
-                <Button
+            <SidebarGroup key={repo.path} className="py-0">
+              <SidebarMenuItem>
+                <SidebarMenuButton
                   type="button"
-                  aria-label={"Remove repository"}
-                  title={"Remove repository"}
-                  variant={"ghost"}
-                  disabled={isRemoving}
-                  aria-busy={isRemoving}
-                  size={"xs"}
+                  aria-current={repo.path === selectedRepository.path}
                   onClick={(e) => {
                     e.preventDefault();
-                    setAlertDialogOpen(true);
+                    onSelect(repo.path);
                   }}
                   className={cn(
-                    "absolute top-2 right-2",
-                    isRemoving && "disabled:opacity-100",
+                    "bg-transparent py-8 pr-4 transition-colors group-data-[collapsible=icon]:p-1! hover:bg-muted",
+                    repo.path === selectedRepository.path && "bg-muted",
                   )}
                 >
-                  {isRemoving ? (
-                    <BouncingDots className="w-2.5 lg:w-6" />
-                  ) : (
-                    <X className="size-3 shrink-0" />
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
+                      {repo.name.slice(0, 2).toUpperCase()}
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1 group-data-[collapsible=icon]:hidden">
+                      <div className="flex items-center justify-between">
+                        <span className="max-w-[90%] truncate text-xs text-foreground">
+                          {repo.name}
+                        </span>
+                      </div>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <GitBranch className="text-muted-foreground" />
+                        <span className="truncate text-xxs text-muted-foreground">
+                          {currentBranches[index]?.name}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </SidebarMenuButton>
+                {repo.path === selectedRepository.path &&
+                  sidebarState === "expanded" && (
+                    <Button
+                      type="button"
+                      aria-label={"Remove repository"}
+                      title={"Remove repository"}
+                      variant={"ghost"}
+                      disabled={isRemoving}
+                      aria-busy={isRemoving}
+                      size={"xs"}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setAlertDialogOpen(true);
+                      }}
+                      className={cn(
+                        "absolute top-2 right-2",
+                        isRemoving && "disabled:opacity-100",
+                      )}
+                    >
+                      {isRemoving ? (
+                        <BouncingDots className="w-2.5 lg:w-6" />
+                      ) : (
+                        <X className="size-3 shrink-0" />
+                      )}
+                    </Button>
                   )}
-                </Button>
-              )}
-            </SidebarMenuItem>
+              </SidebarMenuItem>
+            </SidebarGroup>
           ))}
         </SidebarMenu>
         <SidebarGroup />
@@ -238,12 +246,14 @@ export default function WorkspaceSidebar({
       <SidebarFooter>
         {isSwitching ? (
           <div className="flex h-full w-full items-center justify-center py-8">
-            <BouncingDots className="w-10" />
+            <BouncingDots
+              className={cn("w-10", sidebarState === "collapsed" && "w-6")}
+            />
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between">
-              <span className="px-2 text-xxs text-muted-foreground">
+            <div className="flex items-center justify-between group-data-[collapsible=icon]:justify-center">
+              <span className="px-2 text-xxs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 Committing as
               </span>
               <div className="flex items-center">
@@ -261,7 +271,7 @@ export default function WorkspaceSidebar({
                 >
                   <Cog className="size-4 shrink-0" />
                 </Button>
-                <Updater />
+                {sidebarState === "expanded" && <Updater />}
               </div>
             </div>
             <div className="flex flex-col gap-4">
@@ -277,22 +287,28 @@ export default function WorkspaceSidebar({
                   setIsSwitchProfileOpen(true);
                 }}
                 className={cn(
-                  "group/commit h-auto w-full justify-start gap-2.5 px-2 pb-2 text-left",
+                  "group/commit h-auto w-full",
                   isSwitching && "disabled:opacity-100",
+                  sidebarState === "expanded" &&
+                    "justify-start gap-2.5 px-2 pb-2 text-left",
                 )}
               >
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subdued text-xxs text-primary-emphasis">
                   {currentProfile?.name.slice(0, 2).toUpperCase()}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-xs text-foreground">
-                    {currentProfile?.name}
-                  </span>
-                  <span className="truncate text-xxs text-muted-foreground">
-                    {currentProfile?.email}
-                  </span>
-                </span>
-                <ChevronRight className="size-3.5 text-muted-foreground transition-all duration-150 ease-in-out group-hover/commit:translate-x-1" />
+                {sidebarState === "expanded" && (
+                  <>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="truncate text-xs text-foreground">
+                        {currentProfile?.name}
+                      </span>
+                      <span className="truncate text-xxs text-muted-foreground">
+                        {currentProfile?.email}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-3.5 text-muted-foreground transition-all duration-150 ease-in-out group-hover/commit:translate-x-1" />
+                  </>
+                )}
               </Button>
               <CommandDialog
                 open={isSwitchProfileOpen}
