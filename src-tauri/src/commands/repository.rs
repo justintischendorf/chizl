@@ -126,7 +126,7 @@ pub async fn fetch_origin(path: String) -> Result<String, String> {
         if !dir.is_dir() {
             return Err("No folder found at this path".into());
         }
-        git(dir, &["fetch", "origin"])
+        git(dir, &["fetch", "--prune", "origin"])
     })
     .await
     .map_err(|e| e.to_string())?
