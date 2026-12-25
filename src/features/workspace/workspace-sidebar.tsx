@@ -166,11 +166,11 @@ export default function WorkspaceSidebar({
       <SidebarHeader className="h-12 shrink-0 justify-center">
         <SidebarMenu className="flex flex-row">
           <SidebarMenuItem className="flex w-full items-center justify-between group-data-[collapsible=icon]:justify-center">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <span className="text-xs font-bold text-muted-foreground group-data-[collapsible=icon]:hidden">
                 REPOSITORIES
               </span>
-              <span className="shrink-0 rounded-xl bg-popover px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              <span className="flex shrink-0 items-center justify-center rounded-xl bg-popover px-2 text-xxs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {orderedRepositories.length}
               </span>
             </div>
@@ -265,7 +265,7 @@ export default function WorkspaceSidebar({
                   {logos[repo.path] ? (
                     <img
                       src={convertFileSrc(logos[repo.path])}
-                      className="h-6 w-6 object-cover"
+                      className="h-6 w-6 rounded-lg object-cover"
                     />
                   ) : (
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
