@@ -62,3 +62,11 @@ const isMac = navigator.userAgent.includes("Mac");
 export async function openInEditor(path: string): Promise<void> {
   await openPath(path, isMac ? "Visual Studio Code" : "code");
 }
+
+export async function saveRepositoryOrder(
+  repositories: RepositoryProps[],
+): Promise<void> {
+  const store = await getStore();
+  await store.set(REPOSITORIES_KEY, repositories);
+  await store.save();
+}
