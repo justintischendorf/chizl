@@ -9,7 +9,8 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { motion, Reorder } from "motion/react";
+import { useRef, useState } from "react";
 
 import AddExistingRepositoryDialog from "../../components/add-existing-repository-dialog";
 import CloneRepositoryDialog from "../../components/clone-repository-dialog";
@@ -60,11 +61,20 @@ import useErrorToast from "../../hooks/use-error-toast";
 import { repositoriesQueryKey } from "../../hooks/use-repositories";
 import { ProfileProps } from "../../lib/profiles";
 import { queryClient } from "../../lib/query-client";
-import { removeRepository, RepositoryProps } from "../../lib/repositories";
+import {
+  removeRepository,
+  RepositoryProps,
+  saveRepositoryOrder,
+} from "../../lib/repositories";
 import { Branch, switchProfile } from "../../lib/tauri";
 import { cn } from "../../lib/utils";
 import { SettingsDialog } from "./settings/settings-dialog";
 import Updater from "./updater";
+
+const MotionSidebarContent = motion.create(SidebarContent);
+
+const hasSameOrder = (a: RepositoryProps[], b: RepositoryProps[]) =>
+  a.length === b.length && a.every((repo, i) => repo.path === b[i]?.path);
 
 type WorkspaceSidebarProps = {
   repositories: RepositoryProps[];
@@ -92,6 +102,16 @@ export default function WorkspaceSidebar({
   const [alertDialogOpen, setAlertDialogOpen] = useState<boolean>(false);
   const [isSwitchProfileOpen, setIsSwitchProfileOpen] =
     useState<boolean>(false);
+  const [orderedRepositories, setOrderedRepositories] = useState(repositories);
+  const [previousRepositories, setPreviousRepositories] =
+    useState(repositories);
+  const orderRef = useRef<RepositoryProps[]>([]);
+  const isDraggingRef = useRef(false);
+
+  if (repositories !== previousRepositories) {
+    setPreviousRepositories(repositories);
+    setOrderedRepositories(repositories);
+  }
 
   const { state: sidebarState } = useSidebar();
 
@@ -116,14 +136,42 @@ export default function WorkspaceSidebar({
     },
   });
 
+  const { mutate: reorder } = useMutation({
+    mutationFn: saveRepositoryOrder,
+    onError: (e) => {
+      setOrderedRepositories(repositories);
+      showError("Could not save order", e);
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: repositoriesQueryKey }),
+  });
+
+  const handleReorder = (next: RepositoryProps[]) => {
+    orderRef.current = next;
+    setOrderedRepositories(next);
+  };
+
+  const handleDragEnd = () => {
+    setTimeout(() => {
+      isDraggingRef.current = false;
+    }, 0);
+    if (hasSameOrder(orderRef.current, repositories)) return;
+    reorder(orderRef.current);
+  };
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-12 shrink-0 justify-center">
         <SidebarMenu className="flex flex-row">
           <SidebarMenuItem className="flex w-full items-center justify-between group-data-[collapsible=icon]:justify-center">
-            <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-              Repositories
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-muted-foreground group-data-[collapsible=icon]:hidden">
+                REPOSITORIES
+              </span>
+              <span className="shrink-0 rounded-xl bg-popover px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+                {orderedRepositories.length}
+              </span>
+            </div>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -131,12 +179,12 @@ export default function WorkspaceSidebar({
                     type="button"
                     aria-label="New repository"
                     title="New repository"
-                    variant="outline"
+                    variant="ghost"
                     size={"icon-sm"}
                   />
                 }
               >
-                <Plus className="size-3 text-muted-foreground" />
+                <Plus className="size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuGroup>
@@ -174,74 +222,97 @@ export default function WorkspaceSidebar({
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          {repositories.map((repo, index) => (
-            <SidebarGroup key={repo.path} className="py-0">
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  type="button"
-                  aria-current={repo.path === selectedRepository.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onSelect(repo.path);
-                  }}
-                  className={cn(
-                    "bg-transparent py-8 pr-4 transition-colors group-data-[collapsible=icon]:p-1! hover:bg-muted",
-                    repo.path === selectedRepository.path && "bg-muted",
-                  )}
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
-                      {repo.name.slice(0, 2).toUpperCase()}
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1 group-data-[collapsible=icon]:hidden">
-                      <div className="flex items-center justify-between">
-                        <span className="max-w-[90%] truncate text-xs text-foreground">
-                          {repo.name}
-                        </span>
-                      </div>
-                      <div className="flex min-w-0 items-center gap-1">
-                        <GitBranch className="text-muted-foreground" />
-                        <span className="truncate text-xxs text-muted-foreground">
-                          {currentBranches[index]?.name}
-                        </span>
-                      </div>
+      <MotionSidebarContent layoutScroll>
+        <Reorder.Group
+          as="ul"
+          axis="y"
+          values={orderedRepositories}
+          onReorder={handleReorder}
+          data-slot="sidebar-menu"
+          data-sidebar="menu"
+          className="flex w-full min-w-0 flex-col gap-0"
+        >
+          {orderedRepositories.map((repo) => (
+            <Reorder.Item
+              key={repo.path}
+              value={repo}
+              as="li"
+              data-slot="sidebar-menu-item"
+              data-sidebar="menu-item"
+              className="group/menu-item relative px-2"
+              onDragStart={() => {
+                isDraggingRef.current = true;
+                orderRef.current = orderedRepositories;
+              }}
+              onDragEnd={handleDragEnd}
+            >
+              <SidebarMenuButton
+                type="button"
+                aria-current={repo.path === selectedRepository.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (isDraggingRef.current) return;
+                  onSelect(repo.path);
+                }}
+                className={cn(
+                  "bg-transparent py-8 pr-4 transition-colors group-data-[collapsible=icon]:p-1! hover:bg-muted",
+                  repo.path === selectedRepository.path && "bg-muted",
+                )}
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
+                    {repo.name.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 group-data-[collapsible=icon]:hidden">
+                    <div className="flex items-center justify-between">
+                      <span className="max-w-[90%] truncate text-xs text-foreground">
+                        {repo.name}
+                      </span>
+                    </div>
+                    <div className="flex min-w-0 items-center gap-1">
+                      <GitBranch className="text-muted-foreground" />
+                      <span className="truncate text-xxs text-muted-foreground">
+                        {
+                          currentBranches[
+                            repositories.findIndex((r) => r.path === repo.path)
+                          ]?.name
+                        }
+                      </span>
                     </div>
                   </div>
-                </SidebarMenuButton>
-                {repo.path === selectedRepository.path &&
-                  sidebarState === "expanded" && (
-                    <Button
-                      type="button"
-                      aria-label={"Remove repository"}
-                      title={"Remove repository"}
-                      variant={"ghost"}
-                      disabled={isRemoving}
-                      aria-busy={isRemoving}
-                      size={"xs"}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setAlertDialogOpen(true);
-                      }}
-                      className={cn(
-                        "absolute top-2 right-2",
-                        isRemoving && "disabled:opacity-100",
-                      )}
-                    >
-                      {isRemoving ? (
-                        <BouncingDots className="w-2.5 lg:w-6" />
-                      ) : (
-                        <X className="size-3 shrink-0" />
-                      )}
-                    </Button>
-                  )}
-              </SidebarMenuItem>
-            </SidebarGroup>
+                </div>
+              </SidebarMenuButton>
+              {repo.path === selectedRepository.path &&
+                sidebarState === "expanded" && (
+                  <Button
+                    type="button"
+                    aria-label={"Remove repository"}
+                    title={"Remove repository"}
+                    variant={"ghost"}
+                    disabled={isRemoving}
+                    aria-busy={isRemoving}
+                    size={"xs"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setAlertDialogOpen(true);
+                    }}
+                    className={cn(
+                      "absolute top-2 right-4",
+                      isRemoving && "disabled:opacity-100",
+                    )}
+                  >
+                    {isRemoving ? (
+                      <BouncingDots className="w-2.5 lg:w-6" />
+                    ) : (
+                      <X className="size-3 shrink-0" />
+                    )}
+                  </Button>
+                )}
+            </Reorder.Item>
           ))}
-        </SidebarMenu>
+        </Reorder.Group>
         <SidebarGroup />
-      </SidebarContent>
+      </MotionSidebarContent>
       <Separator />
       <SidebarFooter>
         {isSwitching ? (
