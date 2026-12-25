@@ -74,6 +74,10 @@ export function publishRepository(
   return invoke<string>("publish_repository", { path, remoteUrl });
 }
 
+export function getLogo(path: string): Promise<string> {
+  return invoke<string>("get_logo", { path });
+}
+
 // -------------------------------------------------------------------> Branches
 
 export function getRepositoryBranches(path: string): Promise<string[]> {

@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import {
   ChevronRight,
   CloudDownload,
@@ -58,6 +59,7 @@ import {
 } from "../../components/ui/sidebar";
 import { currentProfileQueryKey } from "../../hooks/use-current-profile";
 import useErrorToast from "../../hooks/use-error-toast";
+import useLogo from "../../hooks/use-logo";
 import { repositoriesQueryKey } from "../../hooks/use-repositories";
 import { ProfileProps } from "../../lib/profiles";
 import { queryClient } from "../../lib/query-client";
@@ -114,7 +116,7 @@ export default function WorkspaceSidebar({
   }
 
   const { state: sidebarState } = useSidebar();
-
+  const { data: logos = {} } = useLogo(repositories.map((r) => r.path));
   const { showError, errorDialog } = useErrorToast();
 
   const { mutate: remove, isPending: isRemoving } = useMutation({
@@ -260,9 +262,16 @@ export default function WorkspaceSidebar({
                 )}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
-                    {repo.name.slice(0, 2).toUpperCase()}
-                  </span>
+                  {logos[repo.path] ? (
+                    <img
+                      src={convertFileSrc(logos[repo.path])}
+                      className="h-6 w-6 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary-subdued p-1 text-xxs text-primary-emphasis">
+                      {repo.name.slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
                   <div className="flex min-w-0 flex-1 flex-col gap-1 group-data-[collapsible=icon]:hidden">
                     <div className="flex items-center justify-between">
                       <span className="max-w-[90%] truncate text-xs text-foreground">
