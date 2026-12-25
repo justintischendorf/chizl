@@ -1,6 +1,7 @@
 use crate::git::git;
 use crate::models::{GitIgnoreOption, LicenseOption};
 use chrono::Datelike;
+use rust_search::Search;
 use std::path::Path;
 
 fn absolute_dir(path: &str) -> Result<&Path, String> {
@@ -156,4 +157,34 @@ pub async fn publish_repository(path: String, remote_url: String) -> Result<Stri
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_logo(path: String) -> String {
+    const CANDIDATES: [&str; 9] = [
+        "favicon",
+        "app-icon",
+        "logo",
+        "icon",
+        "apple-touch-icon",
+        "apple-icon",
+        "appicon",
+        "app_icon",
+        "AppIcon",
+    ];
+    let mut res = String::from("");
+
+    for candidate in CANDIDATES {
+        if let Some(found) = Search::in_dir(&path)
+            .name_exact(candidate)
+            .extensions(["svg", "png", "ico"])
+            .exclude_dirs(["node_modules", "lock", "target", "dist", "build", ".git"])
+            .build()
+            .next()
+        {
+            res = found;
+        }
+    }
+
+    res
 }
