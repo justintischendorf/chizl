@@ -45,6 +45,7 @@ import {
   pushChanges,
   switchCurrentBranch,
 } from "../../lib/tauri";
+import { cn } from "../../lib/utils";
 import DeleteBranchDialog from "./delete-branch-dialog";
 import NewBranchDialog from "./new-branch-dialog";
 import PublishRepositoryDialog from "./publish-repository-dialog";
@@ -132,7 +133,7 @@ export default function WorkspaceHeader({
 
   return (
     <>
-      <div className="flex h-12 shrink-0 items-center justify-between gap-1 border-b border-border bg-background/30 pr-4 pl-2 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
+      <div className="glass flex h-12 shrink-0 items-center justify-between rounded-2xl p-2">
         <div className="flex items-center gap-1">
           <SidebarTrigger className="text-muted-foreground" />
           <div className="flex items-center gap-2">
@@ -157,9 +158,9 @@ export default function WorkspaceHeader({
                   type="button"
                   aria-label={`Switch branch, current: ${currentBranch?.name ?? "none"}`}
                   title="Switch branch"
-                  variant={"outline"}
+                  variant={"ghost"}
                   size={"sm"}
-                  className="w-60 justify-start"
+                  className="w-60 justify-start text-foreground hover:bg-foreground/5"
                 />
               }
             >
@@ -282,11 +283,14 @@ export default function WorkspaceHeader({
                 type="button"
                 aria-label="Fetch"
                 title="Fetch"
-                variant={"outline"}
+                variant={"ghost"}
                 size={"sm"}
                 disabled={isFetching}
                 aria-busy={isFetching}
-                className={isFetching ? "disabled:opacity-100" : undefined}
+                className={cn(
+                  "text-foreground hover:bg-foreground/5",
+                  isFetching && "disabled:opacity-100",
+                )}
                 onClick={(e) => {
                   e.preventDefault();
                   fetchRemote();
@@ -337,8 +341,11 @@ export default function WorkspaceHeader({
                     title="Pull"
                     disabled={currentBranch.behind === 0 || isPulling}
                     aria-busy={isPulling}
-                    className={isPulling ? "disabled:opacity-100" : undefined}
-                    variant={"outline"}
+                    className={cn(
+                      "text-foreground hover:bg-foreground/5",
+                      isPulling && "disabled:opacity-100",
+                    )}
+                    variant={"ghost"}
                     size={"sm"}
                     onClick={(e) => {
                       e.preventDefault();

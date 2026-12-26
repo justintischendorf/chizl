@@ -191,7 +191,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
+          className="glass flex size-full flex-col group-data-[variant=floating]:rounded-2xl"
         >
           {children}
         </div>

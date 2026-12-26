@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { Separator } from "../../components/ui/separator";
 import { SidebarInset } from "../../components/ui/sidebar";
 import useChangedFiles from "../../hooks/use-changed-files";
 import useCurrentBranch from "../../hooks/use-current-branch";
@@ -101,7 +100,7 @@ export default function WorkspaceScreen({
         currentProfile={currentProfile}
         onSelect={setSelectedPath}
       />
-      <SidebarInset className="min-h-0 min-w-0">
+      <SidebarInset className="flex min-h-0 min-w-0 flex-col gap-2 py-2 pr-2">
         <WorkspaceHeader
           selectedRepository={selectedRepository}
           currentBranch={currentBranch}
@@ -109,14 +108,13 @@ export default function WorkspaceScreen({
           repositoryBranches={repositoryBranches}
           hasOrigin={hasOrigin}
         />
-        <div className="flex min-h-0 flex-1">
+        <div className="flex min-h-0 flex-1 gap-2">
           <ChangesPanel
             selectedRepository={selectedRepository}
             currentBranch={currentBranch}
             changedFiles={changedFiles}
             stashedFiles={stashedFiles}
           />
-          <Separator orientation="vertical" className="w-px bg-border" />
           <EditedPanel />
         </div>
       </SidebarInset>
