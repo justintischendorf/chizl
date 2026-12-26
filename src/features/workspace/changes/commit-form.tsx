@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, GitCommitHorizontal } from "lucide-react";
 import { useState } from "react";
 
 import { BouncingDots } from "../../../components/ui/bouncing-dots";
@@ -41,7 +41,7 @@ export default function CommitForm({
   });
 
   return (
-    <div className="mt-2 flex h-1/4 shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-background/30 backdrop-blur-[10px] backdrop-brightness-115 backdrop-saturate-130">
+    <div className="glass mt-2 flex h-1/4 shrink-0 flex-col overflow-hidden rounded-xl p-1">
       <Input
         required
         id="commit-title"
@@ -85,7 +85,10 @@ export default function CommitForm({
           {isCommitting ? (
             <BouncingDots className="w-6" />
           ) : (
-            <span>Commit</span>
+            <span className="flex items-center gap-1">
+              <GitCommitHorizontal />
+              <span className="text-xxs">Commit</span>
+            </span>
           )}
         </Button>
       </div>

@@ -1,5 +1,3 @@
-"use client";
-
 function Swirling(props: React.ComponentProps<"svg">) {
   return (
     <>

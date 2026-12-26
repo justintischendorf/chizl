@@ -37,7 +37,7 @@ export default function ChangesPanel({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col justify-between p-2">
+    <div className="flex min-w-0 flex-2 flex-col justify-between">
       <Tabs defaultValue="changes" className="min-h-0 flex-1">
         <TabsList variant="line">
           <TabsTrigger value="changes">Changes</TabsTrigger>
@@ -57,7 +57,9 @@ export default function ChangesPanel({
         </TabsContent>
         <TabsContent value="history">
           <div className="flex h-full w-full items-center justify-center gap-1">
-            <span className="text-xs text-muted-foreground">Coming soon.</span>
+            <span className="text-xs text-muted-foreground">
+              History coming soon.
+            </span>
             <Rocket className="size-5 text-muted-foreground" />
           </div>
         </TabsContent>

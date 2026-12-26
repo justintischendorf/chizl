@@ -103,3 +103,27 @@ body {
   --text-xxs: 0.6875rem;
   --text-xxs--line-height: 1rem;
 }
+
+@utility glass {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 80% at 0% 0%,
+      --alpha(var(--color-foreground) / 4%),
+      --alpha(var(--color-background) / 0%) 60%
+    ),
+    --alpha(var(--color-background) / 25%);
+  backdrop-filter: blur(8px) saturate(1.5);
+  box-shadow:
+    inset 0 0 12px --alpha(var(--color-primary-emphasis) / 3%),
+    0 8px 24px -8px --alpha(var(--color-background) / 70%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid --alpha(var(--color-foreground) / 10%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
