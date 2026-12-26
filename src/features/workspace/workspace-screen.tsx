@@ -12,7 +12,7 @@ import useRepositoryBranches from "../../hooks/use-repository-branches";
 import useStash from "../../hooks/use-stash";
 import { RepositoryProps } from "../../lib/repositories";
 import ChangesPanel from "./changes/changes-panel";
-import EditedPanel from "./changes/edited-panel";
+import DiffPanel from "./changes/diff-panel";
 import WorkspaceHeader from "./workspace-header";
 import WorkspaceSidebar from "./workspace-sidebar";
 
@@ -115,7 +115,7 @@ export default function WorkspaceScreen({
             changedFiles={changedFiles}
             stashedFiles={stashedFiles}
           />
-          <EditedPanel />
+          <DiffPanel />
         </div>
       </SidebarInset>
       {errorDialog}

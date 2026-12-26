@@ -57,7 +57,7 @@ export default function ChangesPanel({
         </TabsContent>
         <TabsContent value="history">
           <div className="flex h-full w-full items-center justify-center gap-1">
-            <span className="text-xs text-muted-foreground">Coming soon.</span>
+            <span className="text-xs text-muted-foreground">History coming soon.</span>
             <Rocket className="size-5 text-muted-foreground" />
           </div>
         </TabsContent>
