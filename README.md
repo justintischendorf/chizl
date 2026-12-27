@@ -40,7 +40,7 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/changes.png" alt="Selecting changed files and writing a commit" /></td>
+    <td><img src="docs/screenshots/changes.png" alt="Selecting changed files, reviewing the diff and writing a commit" /></td>
     <td><img src="docs/screenshots/branches.png" alt="Switching branches" /></td>
   </tr>
   <tr>
