@@ -82,7 +82,6 @@ After that, updates install from inside the app. On Linux with the `.deb` or `.r
 ## Roadmap
 
 - [ ] **Commit History**: browse past commits of a branch with author, date and message
-- [ ] **Diff Viewer**: see what changed line by line before you commit
 - [ ] **Custom Themes**: make Chizl look the way you like
 
 ## Built with
