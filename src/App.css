@@ -102,7 +102,7 @@
 }
 
 :root {
-  --app-background-image: url("./assets/space-background.svg");
+  --app-background-image: url("./assets/background.svg");
   --radius: 0.5rem;
 }
 
