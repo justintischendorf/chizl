@@ -36,7 +36,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
           </p>
           <div className="mt-10 flex flex-col items-baseline gap-2">
             <p className="text-sm text-muted-foreground">Start locally</p>
-            <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-muted">
+            <div className="glass flex flex-col overflow-hidden rounded-2xl">
               <Button
                 type="button"
                 aria-label="Create repository"
@@ -46,7 +46,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                   e.preventDefault();
                   setIsCreateNewRepositoryOpen(true);
                 }}
-                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued lg:w-150"
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 lg:w-150"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">
@@ -73,7 +73,7 @@ export default function WelcomeScreen({ repositories }: WelcomeScreenProps) {
                   e.preventDefault();
                   setIsAddExistingRepositoryOpen(true);
                 }}
-                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 hover:bg-muted-subdued lg:w-150"
+                className="group h-auto w-120 justify-between gap-0 rounded-none p-3 lg:w-150"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-subdued p-2">

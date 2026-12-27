@@ -94,7 +94,7 @@ export default function CloneRepositoryForm({
         handleClone();
       }}
       className={cn(
-        "flex flex-1 flex-col justify-between gap-4 rounded-xl border border-border bg-muted p-5",
+        "glass flex flex-1 flex-col justify-between gap-4 rounded-2xl p-5",
         classname,
       )}
     >

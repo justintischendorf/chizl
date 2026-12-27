@@ -6,6 +6,14 @@ pub(crate) fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 pub(crate) fn git_raw(dir: &Path, args: &[&str]) -> Result<String, String> {
+    run(dir, args, &[0])
+}
+
+pub(crate) fn git_diff_raw(dir: &Path, args: &[&str]) -> Result<String, String> {
+    run(dir, args, &[0, 1])
+}
+
+fn run(dir: &Path, args: &[&str], ok_codes: &[i32]) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.args(args)
         .current_dir(dir)
@@ -21,7 +29,11 @@ pub(crate) fn git_raw(dir: &Path, args: &[&str]) -> Result<String, String> {
     }
 
     let out = cmd.output().map_err(|e| format!("git not found: {e}"))?;
-    if out.status.success() {
+    if out
+        .status
+        .code()
+        .is_some_and(|code| ok_codes.contains(&code))
+    {
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();

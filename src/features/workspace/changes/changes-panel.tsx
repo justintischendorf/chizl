@@ -13,11 +13,17 @@ import CommitForm from "./commit-form";
 import ChangesTab from "./tabs/changes-tab";
 import StashTab from "./tabs/stash-tab";
 
+export type ChangesPanelTab = "changes" | "history" | "stash";
+
 type ChangesPanelProps = {
   selectedRepository: RepositoryProps;
   currentBranch: Branch | null | undefined;
   changedFiles: ChangedFile[] | undefined;
   stashedFiles: StashedFile[] | undefined;
+  activeTab: ChangesPanelTab;
+  activeFile: string;
+  onActiveTabChange: (tab: ChangesPanelTab) => void;
+  onSelectedFileChange: (file: string) => void;
 };
 
 export default function ChangesPanel({
@@ -25,6 +31,10 @@ export default function ChangesPanel({
   currentBranch,
   changedFiles,
   stashedFiles,
+  activeTab,
+  activeFile,
+  onActiveTabChange,
+  onSelectedFileChange,
 }: ChangesPanelProps) {
   const [toBeCommitted, setToBeCommitted] = useState<ChangedFile[]>(
     changedFiles ?? [],
@@ -38,7 +48,11 @@ export default function ChangesPanel({
 
   return (
     <div className="flex min-w-0 flex-2 flex-col justify-between">
-      <Tabs defaultValue="changes" className="min-h-0 flex-1">
+      <Tabs
+        value={activeTab}
+        onValueChange={onActiveTabChange}
+        className="min-h-0 flex-1"
+      >
         <TabsList variant="line">
           <TabsTrigger value="changes">Changes</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
@@ -52,7 +66,9 @@ export default function ChangesPanel({
             selectedRepository={selectedRepository}
             changedFiles={changedFiles}
             toBeCommitted={toBeCommitted}
+            activeFile={activeFile}
             onToBeCommittedChange={setToBeCommitted}
+            onSelectedFileChange={onSelectedFileChange}
           />
         </TabsContent>
         <TabsContent value="history">
@@ -71,14 +87,20 @@ export default function ChangesPanel({
             selectedRepository={selectedRepository}
             currentBranch={currentBranch}
             stashedFiles={stashedFiles}
+            activeFile={activeFile}
+            onSelectedFileChange={onSelectedFileChange}
           />
         </TabsContent>
       </Tabs>
-      <CommitForm
-        selectedRepository={selectedRepository}
-        currentBranch={currentBranch}
-        toBeCommitted={toBeCommitted}
-      />
+      {activeTab === "changes" &&
+        changedFiles &&
+        changedFiles?.length !== 0 && (
+          <CommitForm
+            selectedRepository={selectedRepository}
+            currentBranch={currentBranch}
+            toBeCommitted={toBeCommitted}
+          />
+        )}
     </div>
   );
 }
