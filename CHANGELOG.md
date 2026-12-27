@@ -5,12 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-27
+
+### Features
+
+- Ui polish (#49)
+  - Remove "use client" directives
+  - Liquid glass
+  - Uniform thin glass border
+  - Adjust space background hills
+  - Rename edited panel to diff panel and update placeholders
+  - Format
+- Diff panel (#50)
+  - File diff with syntax highlighting
+  - Stash file diff
+  - Glass welcome screen and new background
+
+### Documentation
+
+- Update screenshots
+
+### Miscellaneous
+
+- Prepare 1.3.0
+
 ## [1.2.0] - 2026-12-25
 
 ### Features
 
 - Drag and drop to reorder repositories (#45)
 - Show app logos if found (#46)
+
+### Miscellaneous
+
+- Prepare 1.2.0 (#47)
+
+### Other
+
+- Merge pull request #48 from justintischendorf/develop
 
 ## [1.1.0] - 2026-12-24
 
@@ -224,6 +256,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Merge pull request #2 from justintischendorf/develop
 
+[1.3.0]: https://github.com/justintischendorf/chizl/compare/v1.2.0..v1.3.0
 [1.2.0]: https://github.com/justintischendorf/chizl/compare/v1.1.0..v1.2.0
 [1.1.0]: https://github.com/justintischendorf/chizl/compare/v1.0.0..v1.1.0
 [1.0.0]: https://github.com/justintischendorf/chizl/compare/v0.1.0..v1.0.0
