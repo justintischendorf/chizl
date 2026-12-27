@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Stash file diff
   - Glass welcome screen and new background
 
+### Documentation
+
+- Update screenshots
+
+### Miscellaneous
+
+- Prepare 1.3.0
+
 ## [1.2.0] - 2026-12-25
 
 ### Features
