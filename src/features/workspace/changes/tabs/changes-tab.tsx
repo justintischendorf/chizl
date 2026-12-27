@@ -32,14 +32,18 @@ type ChangesTabProps = {
   selectedRepository: RepositoryProps;
   changedFiles: ChangedFile[] | undefined;
   toBeCommitted: ChangedFile[];
+  activeFile: string;
   onToBeCommittedChange: (files: ChangedFile[]) => void;
+  onSelectedFileChange: (selectedFile: string) => void;
 };
 
 export default function ChangesTab({
   selectedRepository,
   changedFiles,
   toBeCommitted,
+  activeFile,
   onToBeCommittedChange,
+  onSelectedFileChange,
 }: ChangesTabProps) {
   const [alertDialogOpen, setAlertDialogOpen] = useState<boolean>(false);
 
@@ -161,24 +165,42 @@ export default function ChangesTab({
                   handleSelectRow(file, checked === true)
                 }
               />
-              <span
-                className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-md text-xs leading-none font-medium",
-                  getFileStatus(file.status) === "A"
-                    ? "bg-positive-subdued text-positive"
-                    : getFileStatus(file.status) === "M"
-                      ? "bg-warning-subdued text-warning"
-                      : "bg-destructive-subdued text-destructive",
-                )}
+              <Button
+                type="button"
+                aria-label={file.path}
+                title={file.path}
+                variant={"ghost"}
+                size={"xs"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectedFileChange(file.path);
+                }}
               >
-                {getFileStatus(file.status)}
-              </span>
-              <span className="text-xs">
-                <span>{file.path.split("/").at(-1)} </span>
-                <span className="text-muted-foreground">
-                  {file.path.split("/").slice(0, -1).join("/")}
+                <span
+                  className={cn(
+                    "flex size-5 shrink-0 items-center justify-center rounded-md text-xs leading-none font-medium",
+                    getFileStatus(file.status) === "A"
+                      ? "bg-positive-subdued text-positive"
+                      : getFileStatus(file.status) === "M"
+                        ? "bg-warning-subdued text-warning"
+                        : "bg-destructive-subdued text-destructive",
+                  )}
+                >
+                  {getFileStatus(file.status)}
                 </span>
-              </span>
+                <span className="text-xs">
+                  <span
+                    className={
+                      activeFile === file.path ? "text-foreground" : undefined
+                    }
+                  >
+                    {file.path.split("/").at(-1)}{" "}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {file.path.split("/").slice(0, -1).join("/")}
+                  </span>
+                </span>
+              </Button>
             </div>
           </div>
         ))

@@ -40,7 +40,7 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/changes.png" alt="Selecting changed files and writing a commit" /></td>
+    <td><img src="docs/screenshots/changes.png" alt="Selecting changed files, reviewing the diff and writing a commit" /></td>
     <td><img src="docs/screenshots/branches.png" alt="Switching branches" /></td>
   </tr>
   <tr>
@@ -82,7 +82,6 @@ After that, updates install from inside the app. On Linux with the `.deb` or `.r
 ## Roadmap
 
 - [ ] **Commit History**: browse past commits of a branch with author, date and message
-- [ ] **Diff Viewer**: see what changed line by line before you commit
 - [ ] **Custom Themes**: make Chizl look the way you like
 
 ## Built with

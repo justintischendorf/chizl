@@ -162,7 +162,7 @@ export default function WorkspaceSidebar({
   };
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="floating">
       <SidebarHeader className="h-12 shrink-0 justify-center">
         <SidebarMenu className="flex flex-row">
           <SidebarMenuItem className="flex w-full items-center justify-between group-data-[collapsible=icon]:justify-center">
@@ -170,7 +170,7 @@ export default function WorkspaceSidebar({
               <span className="text-xs font-bold text-muted-foreground group-data-[collapsible=icon]:hidden">
                 REPOSITORIES
               </span>
-              <span className="flex shrink-0 items-center justify-center rounded-xl bg-popover px-2 text-xxs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              <span className="flex shrink-0 items-center justify-center rounded-xl bg-foreground/5 px-2 text-xxs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {orderedRepositories.length}
               </span>
             </div>
@@ -257,7 +257,7 @@ export default function WorkspaceSidebar({
                   onSelect(repo.path);
                 }}
                 className={cn(
-                  "bg-transparent py-8 pr-4 transition-colors group-data-[collapsible=icon]:p-1! hover:bg-muted",
+                  "bg-transparent py-8 pr-4 transition-colors group-data-[collapsible=icon]:p-1! hover:bg-muted active:bg-muted",
                   repo.path === selectedRepository.path && "bg-muted",
                 )}
               >

@@ -38,6 +38,7 @@ pub fn run() {
             branch::discard_stash,
             branch::rename_branch,
             branch::delete_branch,
+            branch::get_file_diff,
             profile::get_current_profile,
             profile::switch_profile,
         ])

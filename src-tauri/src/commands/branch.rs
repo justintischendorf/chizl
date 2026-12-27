@@ -1,5 +1,5 @@
-use crate::git::{git, git_raw};
-use crate::models::{Branch, ChangedFile, StashedFile};
+use crate::git::{git, git_diff_raw, git_raw};
+use crate::models::{Branch, ChangedFile, DiffLineStatus, FileDiff, StashedFile};
 use std::path::Path;
 
 #[tauri::command]
@@ -601,4 +601,147 @@ pub async fn delete_branch(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
+const DIFF_FLAGS: [&str; 4] = [
+    "--no-color",
+    "--no-ext-diff",
+    "--no-renames",
+    "--unified=1000000",
+];
+
+#[tauri::command]
+pub async fn get_file_diff(
+    path: String,
+    file: String,
+    branch: String,
+    stashed: bool,
+) -> Result<FileDiff, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let raw = if stashed {
+            stash_file_diff(dir, &branch, &file)?
+        } else {
+            working_file_diff(dir, &file)?
+        };
+
+        Ok(parse_unified_diff(&raw))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn working_file_diff(dir: &Path, file: &str) -> Result<String, String> {
+    let is_tracked = git(dir, &["ls-files", "--error-unmatch", "--", file]).is_ok();
+
+    if is_tracked {
+        let base = if git(dir, &["rev-parse", "--verify", "--quiet", "HEAD"]).is_ok() {
+            "HEAD"
+        } else {
+            EMPTY_TREE
+        };
+        let mut args = vec!["diff"];
+        args.extend(DIFF_FLAGS);
+        args.extend([base, "--", file]);
+        git_raw(dir, &args)
+    } else {
+        let mut args = vec!["diff", "--no-index"];
+        args.extend(DIFF_FLAGS);
+        args.extend(["--", "/dev/null", file]);
+        git_diff_raw(dir, &args)
+    }
+}
+
+fn stash_file_diff(dir: &Path, branch: &str, file: &str) -> Result<String, String> {
+    let marker = format!(": chizl:{branch}");
+    let stashes = git(dir, &["stash", "list", "--format=%gd\t%s"])?;
+    let Some((stash, _)) = stashes
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .find(|(_, subject)| subject.ends_with(&marker))
+    else {
+        return Err(format!("No stashed changes found for {branch}"));
+    };
+
+    let untracked = format!("{stash}^3");
+    let is_untracked = git(dir, &["ls-tree", "--name-only", &untracked, "--", file])
+        .is_ok_and(|out| !out.trim().is_empty());
+
+    let (base, target) = if is_untracked {
+        (EMPTY_TREE.to_string(), untracked)
+    } else {
+        (format!("{stash}^1"), stash.to_string())
+    };
+
+    let mut args = vec!["diff"];
+    args.extend(DIFF_FLAGS);
+    args.extend([base.as_str(), target.as_str(), "--", file]);
+    git_raw(dir, &args)
+}
+
+fn parse_unified_diff(raw: &str) -> FileDiff {
+    let mut in_hunk = false;
+    let mut lines: Vec<(DiffLineStatus, String)> = Vec::new();
+    let mut deleted: Vec<String> = Vec::new();
+    let mut added: Vec<String> = Vec::new();
+
+    for line in raw.split('\n') {
+        if line.starts_with("@@ ") {
+            flush_changes(&mut lines, &mut deleted, &mut added);
+            in_hunk = true;
+            continue;
+        }
+
+        if !in_hunk {
+            continue;
+        }
+
+        let Some(marker) = line.chars().next() else {
+            continue;
+        };
+        let content = line[1..].trim_end_matches('\r').to_string();
+
+        match marker {
+            '-' => deleted.push(content),
+            '+' => added.push(content),
+            ' ' => {
+                flush_changes(&mut lines, &mut deleted, &mut added);
+                lines.push((DiffLineStatus::Default, content));
+            }
+            _ => {}
+        }
+    }
+
+    flush_changes(&mut lines, &mut deleted, &mut added);
+
+    let (statuses, contents): (Vec<_>, Vec<_>) = lines.into_iter().unzip();
+    FileDiff {
+        content: contents.join("\n"),
+        statuses,
+    }
+}
+
+fn flush_changes(
+    lines: &mut Vec<(DiffLineStatus, String)>,
+    deleted: &mut Vec<String>,
+    added: &mut Vec<String>,
+) {
+    let modified = deleted.len().min(added.len());
+    let mut deleted = deleted.drain(..);
+    let mut added = added.drain(..);
+
+    for _ in 0..modified {
+        deleted.next();
+        if let Some(content) = added.next() {
+            lines.push((DiffLineStatus::Modified, content));
+        }
+    }
+    lines.extend(deleted.map(|content| (DiffLineStatus::Deleted, content)));
+    lines.extend(added.map(|content| (DiffLineStatus::Added, content)));
 }
