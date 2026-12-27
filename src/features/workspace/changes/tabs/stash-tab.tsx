@@ -32,12 +32,16 @@ type StashTabProps = {
   selectedRepository: RepositoryProps;
   currentBranch: Branch | null | undefined;
   stashedFiles: StashedFile[] | undefined;
+  activeFile: string;
+  onSelectedFileChange: (selectedFile: string) => void;
 };
 
 export default function StashTab({
   selectedRepository,
   currentBranch,
   stashedFiles,
+  activeFile,
+  onSelectedFileChange,
 }: StashTabProps) {
   const [alertDialogOpen, setAlertDialogOpen] = useState<boolean>(false);
 
@@ -136,26 +140,44 @@ export default function StashTab({
       {stashedFiles?.length !== 0 ? (
         stashedFiles?.map((file) => (
           <div key={file.path} className="shrink-0 truncate">
-            <div className="flex items-center gap-1">
-              <span
-                className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-md text-xs leading-none font-medium",
-                  getFileStatus(file.status) === "A"
-                    ? "bg-positive-subdued text-positive"
-                    : getFileStatus(file.status) === "M"
-                      ? "bg-warning-subdued text-warning"
-                      : "bg-destructive-subdued text-destructive",
-                )}
-              >
-                {getFileStatus(file.status)}
-              </span>
-              <span className="text-xs">
-                <span>{file.path.split("/").at(-1)} </span>
-                <span className="text-muted-foreground">
-                  {file.path.split("/").slice(0, -1).join("/")}
+            <Button
+              type="button"
+              aria-label={file.path}
+              title={file.path}
+              variant={"ghost"}
+              size={"xs"}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectedFileChange(file.path);
+              }}
+            >
+              <div className="flex items-center gap-1">
+                <span
+                  className={cn(
+                    "flex size-5 shrink-0 items-center justify-center rounded-md text-xs leading-none font-medium",
+                    getFileStatus(file.status) === "A"
+                      ? "bg-positive-subdued text-positive"
+                      : getFileStatus(file.status) === "M"
+                        ? "bg-warning-subdued text-warning"
+                        : "bg-destructive-subdued text-destructive",
+                  )}
+                >
+                  {getFileStatus(file.status)}
                 </span>
-              </span>
-            </div>
+                <span className="text-xs">
+                  <span
+                    className={
+                      activeFile === file.path ? "text-foreground" : undefined
+                    }
+                  >
+                    {file.path.split("/").at(-1)}{" "}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {file.path.split("/").slice(0, -1).join("/")}
+                  </span>
+                </span>
+              </div>
+            </Button>
           </div>
         ))
       ) : (

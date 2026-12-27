@@ -47,7 +47,6 @@ pub(crate) struct StashedFile {
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct FileDiff {
-    pub(crate) binary: bool,
     pub(crate) content: String,
     pub(crate) statuses: Vec<DiffLineStatus>,
 }

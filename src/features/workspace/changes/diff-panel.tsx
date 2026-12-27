@@ -28,7 +28,7 @@ export default function DiffPanel({ fileDiff, activeFile }: DiffPanelProps) {
 
   return (
     <div className="min-w-0 flex-3 overflow-auto rounded-2xl">
-      <CodeBlock>
+      <CodeBlock className="min-h-full">
         <CodeBlockHeader>
           <CodeBlockTitle>{activeFile}</CodeBlockTitle>
         </CodeBlockHeader>

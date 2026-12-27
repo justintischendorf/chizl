@@ -12,7 +12,7 @@ import useProfiles from "../../hooks/use-profiles";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
 import useStash from "../../hooks/use-stash";
 import { RepositoryProps } from "../../lib/repositories";
-import ChangesPanel from "./changes/changes-panel";
+import ChangesPanel, { ChangesPanelTab } from "./changes/changes-panel";
 import DiffPanel from "./changes/diff-panel";
 import WorkspaceHeader from "./workspace-header";
 import WorkspaceSidebar from "./workspace-sidebar";
@@ -56,13 +56,27 @@ export default function WorkspaceScreen({
   const { data: currentProfile, error: currentProfileError } =
     useCurrentProfile();
 
+  const [activeTab, setActiveTab] = useState<ChangesPanelTab>("changes");
   const [selectedFile, setSelectedFile] = useState<string>("");
 
-  const activeFile = changedFiles?.some((file) => file.path === selectedFile)
-    ? selectedFile
-    : (changedFiles?.[0]?.path ?? "");
+  const isStashTab = activeTab === "stash";
+  const tabFiles =
+    activeTab === "changes"
+      ? changedFiles
+      : isStashTab
+        ? stashedFiles
+        : undefined;
 
-  const { data: fileDiff } = useFileDiff(repositoryPath, activeFile);
+  const activeFile = tabFiles?.some((file) => file.path === selectedFile)
+    ? selectedFile
+    : (tabFiles?.[0]?.path ?? "");
+
+  const { data: fileDiff, error: fileDiffError } = useFileDiff(
+    repositoryPath,
+    activeFile,
+    currentBranch?.name,
+    isStashTab,
+  );
 
   useEffect(() => {
     if (currentBranchError) {
@@ -89,6 +103,9 @@ export default function WorkspaceScreen({
     if (currentProfileError) {
       showError("Could not load current profiles", currentProfileError);
     }
+    if (fileDiffError) {
+      showError("Could not load file diff", fileDiffError);
+    }
   }, [
     currentBranchError,
     repositoryBranchesError,
@@ -99,6 +116,7 @@ export default function WorkspaceScreen({
     stashError,
     profilesError,
     currentProfileError,
+    fileDiffError,
   ]);
 
   return (
@@ -125,7 +143,9 @@ export default function WorkspaceScreen({
             currentBranch={currentBranch}
             changedFiles={changedFiles}
             stashedFiles={stashedFiles}
+            activeTab={activeTab}
             activeFile={activeFile}
+            onActiveTabChange={setActiveTab}
             onSelectedFileChange={setSelectedFile}
           />
           {fileDiff && (
