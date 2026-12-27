@@ -45,6 +45,23 @@ pub(crate) struct StashedFile {
 }
 
 #[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct FileDiff {
+    pub(crate) binary: bool,
+    pub(crate) content: String,
+    pub(crate) statuses: Vec<DiffLineStatus>,
+}
+
+#[derive(serde::Serialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum DiffLineStatus {
+    Default,
+    Added,
+    Deleted,
+    Modified,
+}
+
+#[derive(serde::Serialize)]
 pub(crate) struct Profile {
     pub(crate) name: String,
     pub(crate) email: String,

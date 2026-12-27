@@ -1,5 +1,5 @@
-use crate::git::{git, git_raw};
-use crate::models::{Branch, ChangedFile, StashedFile};
+use crate::git::{git, git_diff_raw, git_raw};
+use crate::models::{Branch, ChangedFile, DiffLineStatus, FileDiff, StashedFile};
 use std::path::Path;
 
 #[tauri::command]
@@ -601,4 +601,158 @@ pub async fn delete_branch(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
+#[tauri::command]
+pub async fn get_file_diff(path: String, file: String) -> Result<FileDiff, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        if !dir.is_dir() {
+            return Err(format!("No repository found under {path}"));
+        }
+
+        let flags = [
+            "--no-color",
+            "--no-ext-diff",
+            "--no-renames",
+            "--unified=1000000",
+        ];
+        let is_tracked = git(dir, &["ls-files", "--error-unmatch", "--", &file]).is_ok();
+
+        let raw = if is_tracked {
+            let base = if git(dir, &["rev-parse", "--verify", "--quiet", "HEAD"]).is_ok() {
+                "HEAD"
+            } else {
+                EMPTY_TREE
+            };
+            let mut args = vec!["diff"];
+            args.extend(flags);
+            args.extend([base, "--", &file]);
+            git_raw(dir, &args)?
+        } else {
+            let mut args = vec!["diff", "--no-index"];
+            args.extend(flags);
+            args.extend(["--", "/dev/null", &file]);
+            git_diff_raw(dir, &args)?
+        };
+
+        Ok(parse_unified_diff(&raw))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn parse_unified_diff(raw: &str) -> FileDiff {
+    let mut binary = false;
+    let mut in_hunk = false;
+    let mut lines: Vec<(DiffLineStatus, String)> = Vec::new();
+    let mut deleted: Vec<String> = Vec::new();
+    let mut added: Vec<String> = Vec::new();
+
+    for line in raw.split('\n') {
+        if line.starts_with("@@ ") {
+            flush_changes(&mut lines, &mut deleted, &mut added);
+            in_hunk = true;
+            continue;
+        }
+
+        if !in_hunk {
+            if line.starts_with("Binary files ") || line.starts_with("GIT binary patch") {
+                binary = true;
+            }
+            continue;
+        }
+
+        let Some(marker) = line.chars().next() else {
+            continue;
+        };
+        let content = line[1..].trim_end_matches('\r').to_string();
+
+        match marker {
+            '-' => deleted.push(content),
+            '+' => added.push(content),
+            ' ' => {
+                flush_changes(&mut lines, &mut deleted, &mut added);
+                lines.push((DiffLineStatus::Default, content));
+            }
+            _ => {}
+        }
+    }
+
+    flush_changes(&mut lines, &mut deleted, &mut added);
+
+    let (statuses, contents): (Vec<_>, Vec<_>) = lines.into_iter().unzip();
+    FileDiff {
+        binary,
+        content: contents.join("\n"),
+        statuses,
+    }
+}
+
+fn flush_changes(
+    lines: &mut Vec<(DiffLineStatus, String)>,
+    deleted: &mut Vec<String>,
+    added: &mut Vec<String>,
+) {
+    let modified = deleted.len().min(added.len());
+    let mut deleted = deleted.drain(..);
+    let mut added = added.drain(..);
+
+    for _ in 0..modified {
+        deleted.next();
+        if let Some(content) = added.next() {
+            lines.push((DiffLineStatus::Modified, content));
+        }
+    }
+    lines.extend(deleted.map(|content| (DiffLineStatus::Deleted, content)));
+    lines.extend(added.map(|content| (DiffLineStatus::Added, content)));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn returns_content_with_line_statuses() {
+        let raw = "diff --git a/a.txt b/a.txt\n\
+                   index 1111111..2222222 100644\n\
+                   --- a/a.txt\n\
+                   +++ b/a.txt\n\
+                   @@ -1,5 +1,5 @@\n \
+                   keep\n\
+                   -old\n\
+                   +new\n\
+                   +extra\n \
+                   middle\n\
+                   -gone\n \
+                   tail\n\
+                   \\ No newline at end of file\n";
+
+        let diff = parse_unified_diff(raw);
+        assert!(!diff.binary);
+        assert_eq!(diff.content, "keep\nnew\nextra\nmiddle\ngone\ntail");
+        assert_eq!(
+            diff.statuses,
+            vec![
+                DiffLineStatus::Default,
+                DiffLineStatus::Modified,
+                DiffLineStatus::Added,
+                DiffLineStatus::Default,
+                DiffLineStatus::Deleted,
+                DiffLineStatus::Default,
+            ]
+        );
+    }
+
+    #[test]
+    fn detects_binary_files() {
+        let raw = "diff --git a/img.png b/img.png\n\
+                   Binary files a/img.png and b/img.png differ\n";
+        let diff = parse_unified_diff(raw);
+        assert!(diff.binary);
+        assert!(diff.content.is_empty());
+        assert!(diff.statuses.is_empty());
+    }
 }

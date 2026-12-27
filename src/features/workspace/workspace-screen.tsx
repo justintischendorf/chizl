@@ -6,6 +6,7 @@ import useCurrentBranch from "../../hooks/use-current-branch";
 import useCurrentBranches from "../../hooks/use-current-branches";
 import useCurrentProfile from "../../hooks/use-current-profile";
 import useErrorToast from "../../hooks/use-error-toast";
+import useFileDiff from "../../hooks/use-file-diff";
 import useHasOrigin from "../../hooks/use-has-origin";
 import useProfiles from "../../hooks/use-profiles";
 import useRepositoryBranches from "../../hooks/use-repository-branches";
@@ -21,7 +22,9 @@ export default function WorkspaceScreen({
 }: {
   repositories: RepositoryProps[];
 }) {
-  const [selectedPath, setSelectedPath] = useState(repositories[0]?.path);
+  const [selectedPath, setSelectedPath] = useState<string>(
+    repositories[0]?.path,
+  );
   const selectedRepository =
     repositories.find((repo) => repo.path === selectedPath) ?? repositories[0];
   const repositoryPath = selectedRepository?.path;
@@ -52,6 +55,14 @@ export default function WorkspaceScreen({
 
   const { data: currentProfile, error: currentProfileError } =
     useCurrentProfile();
+
+  const [selectedFile, setSelectedFile] = useState<string>("");
+
+  const activeFile = changedFiles?.some((file) => file.path === selectedFile)
+    ? selectedFile
+    : (changedFiles?.[0]?.path ?? "");
+
+  const { data: fileDiff } = useFileDiff(repositoryPath, activeFile);
 
   useEffect(() => {
     if (currentBranchError) {
@@ -114,8 +125,12 @@ export default function WorkspaceScreen({
             currentBranch={currentBranch}
             changedFiles={changedFiles}
             stashedFiles={stashedFiles}
+            activeFile={activeFile}
+            onSelectedFileChange={setSelectedFile}
           />
-          <DiffPanel />
+          {fileDiff && (
+            <DiffPanel fileDiff={fileDiff} activeFile={activeFile} />
+          )}
         </div>
       </SidebarInset>
       {errorDialog}

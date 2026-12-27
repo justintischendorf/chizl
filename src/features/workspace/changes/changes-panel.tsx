@@ -18,6 +18,8 @@ type ChangesPanelProps = {
   currentBranch: Branch | null | undefined;
   changedFiles: ChangedFile[] | undefined;
   stashedFiles: StashedFile[] | undefined;
+  activeFile: string;
+  onSelectedFileChange: (file: string) => void;
 };
 
 export default function ChangesPanel({
@@ -25,6 +27,8 @@ export default function ChangesPanel({
   currentBranch,
   changedFiles,
   stashedFiles,
+  activeFile,
+  onSelectedFileChange,
 }: ChangesPanelProps) {
   const [toBeCommitted, setToBeCommitted] = useState<ChangedFile[]>(
     changedFiles ?? [],
@@ -52,7 +56,9 @@ export default function ChangesPanel({
             selectedRepository={selectedRepository}
             changedFiles={changedFiles}
             toBeCommitted={toBeCommitted}
+            activeFile={activeFile}
             onToBeCommittedChange={setToBeCommitted}
+            onSelectedFileChange={onSelectedFileChange}
           />
         </TabsContent>
         <TabsContent value="history">
@@ -74,11 +80,13 @@ export default function ChangesPanel({
           />
         </TabsContent>
       </Tabs>
-      <CommitForm
-        selectedRepository={selectedRepository}
-        currentBranch={currentBranch}
-        toBeCommitted={toBeCommitted}
-      />
+      {changedFiles && changedFiles?.length !== 0 && (
+        <CommitForm
+          selectedRepository={selectedRepository}
+          currentBranch={currentBranch}
+          toBeCommitted={toBeCommitted}
+        />
+      )}
     </div>
   );
 }

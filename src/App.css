@@ -19,7 +19,7 @@
   src: url("./assets/fonts/GeistMono-VariableFont_wght.ttf") format("truetype");
 }
 
-@theme {
+@theme static {
   --color-background: #000000;
   --color-foreground: #ffffff;
 
@@ -38,7 +38,7 @@
   --color-input: #161515;
 
   --color-destructive: #bf0644;
-  --color-warning: #ff6c11;
+  --color-warning: #66aaff;
   --color-positive: #24cc78;
 
   --color-popover: #0c0c0d;
@@ -63,26 +63,42 @@
   );
 
   --color-destructive-subdued: color-mix(
-    in srgb,
-    var(--color-destructive) 15%,
-    var(--color-background)
+    in oklab,
+    var(--color-destructive) 20%,
+    transparent
   );
 
   --color-warning-subdued: color-mix(
-    in srgb,
-    var(--color-warning) 15%,
-    var(--color-background)
+    in oklab,
+    var(--color-warning) 20%,
+    transparent
   );
 
   --color-positive-subdued: color-mix(
-    in srgb,
-    var(--color-positive) 15%,
-    var(--color-background)
+    in oklab,
+    var(--color-positive) 20%,
+    transparent
   );
 
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --font-heading: var(--font-sans);
+
+  --text-xxs: 0.6875rem;
+  --text-xxs--line-height: 1rem;
+
+  --color-syntax-background: #0a0a0a;
+  --color-syntax-foreground: #ececec;
+  --color-syntax-comment: #9b9b9b;
+  --color-syntax-punctuation: #b4b4b4;
+  --color-syntax-keyword: #ee5f92;
+  --color-syntax-function: #bf7cf2;
+  --color-syntax-constant: #66aaff;
+  --color-syntax-string: #5cc56b;
+  --color-syntax-regex: #f2a65a;
+  --color-syntax-inserted: #5cc56b;
+  --color-syntax-deleted: #ff6166;
+  --color-syntax-changed: #f2a65a;
 }
 
 :root {
@@ -97,11 +113,6 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
-}
-
-@theme {
-  --text-xxs: 0.6875rem;
-  --text-xxs--line-height: 1rem;
 }
 
 @utility glass {

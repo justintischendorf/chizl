@@ -31,6 +31,14 @@ export type ChangedFile = { path: string; status: string };
 
 export type StashedFile = { path: string; status: string };
 
+export type DiffLineStatus = "default" | "added" | "deleted" | "modified";
+
+export type FileDiff = {
+  binary: boolean;
+  content: string;
+  statuses: DiffLineStatus[];
+};
+
 // -------------------------------------------------------------------> Repositories
 
 export function cloneRepositoryFromRemote(
@@ -181,6 +189,10 @@ export function deleteBranch(
   onRemote: boolean,
 ): Promise<string> {
   return invoke<string>("delete_branch", { path, branch, onRemote });
+}
+
+export function getFileDiff(path: string, file: string): Promise<FileDiff> {
+  return invoke<FileDiff>("get_file_diff", { path, file });
 }
 
 // -------------------------------------------------------------------> Profiles
